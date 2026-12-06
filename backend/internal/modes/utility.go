@@ -43,6 +43,7 @@ type utilityOp func(*Context) (host.Message, error)
 var utilityOps = map[string]utilityOp{
 	"sessions":               sessionsOp,
 	"session_messages":       sessionMessagesOp,
+	"subagent_sessions":      subagentSessionsOp,
 	"delete_sessions":        deleteSessionsOp,
 	"save_attachments":       saveAttachmentsOp,
 	"backups":                listBackupsOp,
