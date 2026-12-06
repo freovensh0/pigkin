@@ -168,15 +168,19 @@ func (c *Connection) Raw() <-chan []byte {
 	return c.raw
 }
 
-// SendBytes writes one already-framed line to the app.
+// SendBytes writes one already-framed line to the app. It takes writeMu, the
+// same lock as Send, so a whole frame from either path reaches the socket
+// without another frame's bytes interleaved in it. writeMu is only ever held
+// around Write, never together with mu, so the two locks cannot deadlock.
 func (c *Connection) SendBytes(line []byte) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.writeMu.Lock()
+	defer c.writeMu.Unlock()
 	_, _ = c.conn.Write(line)
 }
 
-// Send writes one line. A client that hung up drops it; every caller is about
-// to exit or hang up too.
+// Send writes one line, encoded outside writeMu and sharing it with SendBytes
+// for the reason above, so frames never interleave. A client that hung up
+// drops it; every caller is about to exit or hang up too.
 func (c *Connection) Send(message Message) {
 	line, err := EncodeLine(message)
 	if err != nil {

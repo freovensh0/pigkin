@@ -5,10 +5,13 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"io"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -246,9 +249,21 @@ func rpcWithPi(ctx *Context, cwd, sessionPath string, extensions []pigkinExtensi
 	note := func(reason string) {
 		_, _ = stderr.Write([]byte(reason + "\n"))
 	}
-	go readChannel(channel, merger.channel, func(reason string) {
-		note("dropped a channel line from pi: " + reason)
-	})
+	var channelDone sync.WaitGroup
+	channelDone.Add(1)
+	go func() {
+		defer channelDone.Done()
+		readChannel(channel, merger.channel, func(reason string) {
+			// The callback carries the error text. Closing the channel at
+			// shutdown surfaces as a closed-conn / closed-pipe read error;
+			// that is the normal exit path, not a dropped line.
+			if strings.Contains(reason, net.ErrClosed.Error()) ||
+				strings.Contains(reason, io.ErrClosedPipe.Error()) {
+				return
+			}
+			note("dropped a channel line from pi: " + reason)
+		})
+	}()
 	appLines := ctx.Conn.Raw()
 	go func() {
 		for {
@@ -292,6 +307,11 @@ func rpcWithPi(ctx *Context, cwd, sessionPath string, extensions []pigkinExtensi
 	waitErr := cmd.Wait()
 	close(done)
 	_ = channel.Close()
+	// Drain the channel reader before the exit frame: closing the channel
+	// above unblocks it, and flushing after it stops makes pigkin_exit the
+	// last line written, with no channel frame racing past it.
+	channelDone.Wait()
+	merger.flush()
 
 	var code any = 0
 	var signal any

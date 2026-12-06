@@ -2,7 +2,10 @@ package host
 
 import (
 	"encoding/json"
+	"fmt"
 	"net"
+	"runtime"
+	"sync"
 	"testing"
 	"time"
 )
@@ -110,6 +113,131 @@ func TestConnectionRawForwardsLinesAfterRequest(t *testing.T) {
 		case <-time.After(time.Second):
 			t.Fatalf("timed out waiting for %s", want)
 		}
+	}
+}
+
+// splitWriteConn models a real socket whose Write may be split across
+// several underlying writes: it forwards a few bytes at a time and yields
+// between chunks. A bare net.Pipe cannot catch interleaving because it
+// serializes each whole Write itself. entered is touched without a lock on
+// purpose: only Connection's own write lock may serialize Write calls, so
+// under -race any overlap here is the bug this test guards against, and
+// overlapped chunks also garble the frames the reader decodes.
+type splitWriteConn struct {
+	net.Conn
+	entered int
+}
+
+func (c *splitWriteConn) Write(line []byte) (int, error) {
+	c.entered++
+	written := 0
+	for len(line) > 0 {
+		step := min(3, len(line))
+		chunk := line[:step]
+		for len(chunk) > 0 {
+			n, err := c.Conn.Write(chunk)
+			written += n
+			chunk = chunk[n:]
+			if err != nil {
+				return written, err
+			}
+		}
+		line = line[step:]
+		runtime.Gosched()
+	}
+	return written, nil
+}
+
+func TestSendAndSendBytesDoNotInterleave(t *testing.T) {
+	hostSide, appConn := net.Pipe()
+	defer appConn.Close()
+	defer hostSide.Close()
+	split := &splitWriteConn{Conn: hostSide}
+	conn := NewConnection(split)
+
+	const writers = 8
+	const perWriter = 100
+	const total = writers * perWriter
+
+	// The reader decodes every line and reports parse failures instead of
+	// dropping them, so an interleaved frame cannot hide.
+	type result struct {
+		n   int
+		bad string
+	}
+	results := make(chan result, total)
+	go func() {
+		scanner := ScanLines(appConn)
+		for scanner.Scan() {
+			line := append([]byte(nil), scanner.Bytes()...)
+			var message Message
+			if err := json.Unmarshal(line, &message); err != nil {
+				results <- result{bad: fmt.Sprintf("%v in %q", err, line)}
+				continue
+			}
+			n, ok := message["n"].(float64)
+			if !ok {
+				results <- result{bad: fmt.Sprintf("no n in %q", line)}
+				continue
+			}
+			results <- result{n: int(n)}
+		}
+		if err := scanner.Err(); err != nil {
+			results <- result{bad: err.Error()}
+		}
+	}()
+
+	var wg sync.WaitGroup
+	for w := 0; w < writers; w++ {
+		wg.Add(1)
+		go func(w int) {
+			defer wg.Done()
+			for i := 0; i < perWriter; i++ {
+				n := w*perWriter + i
+				if i%2 == 0 {
+					conn.Send(Message{"n": n})
+					continue
+				}
+				line, err := EncodeLine(Message{"n": n})
+				if err != nil {
+					t.Errorf("EncodeLine: %v", err)
+					return
+				}
+				conn.SendBytes(line)
+			}
+		}(w)
+	}
+	wg.Wait()
+
+	seen := make(map[int]int, total)
+	var firstBad string
+	badCount := 0
+	timeout := time.After(10 * time.Second)
+	for received := 0; received < total; received++ {
+		select {
+		case got := <-results:
+			if got.bad != "" {
+				badCount++
+				if firstBad == "" {
+					firstBad = got.bad
+				}
+				continue
+			}
+			seen[got.n]++
+		case <-timeout:
+			t.Fatalf("timed out after %d/%d lines: bad=%d (%s)", received, total, badCount, firstBad)
+		}
+	}
+	if badCount > 0 {
+		t.Fatalf("%d unparseable lines, first: %s", badCount, firstBad)
+	}
+	for n := 0; n < total; n++ {
+		if seen[n] != 1 {
+			t.Fatalf("n=%d arrived %d times, want 1", n, seen[n])
+		}
+	}
+	if split.entered != total {
+		t.Fatalf("conn saw %d writes, want %d", split.entered, total)
 	}
 }
 
