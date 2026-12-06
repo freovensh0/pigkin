@@ -66,6 +66,10 @@ works today through Node Pi when the extensions are installed, and falls back to
      `TermuxSetup` point at it. The Go host's CI, license and release wiring are done.
    - Verify the ported modes on a device or emulator: setup, chat, files, git, terminal and backups.
 
+The git host's commit cursor paging and `next` output, the `subagent_sessions` utility op, the
+`models.json` rollback on a failed provider, subscription or local-model save, and
+`scheduled_task_run`'s refusal while a config lock is held now match the TypeScript host.
+
 ## Known gaps
 
 - `browse` search matches folder names by substring; Paseo's path and fuzzy ranking tiers are not
