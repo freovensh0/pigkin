@@ -45,9 +45,9 @@ object PigkinTokens {
 
   /** Motion durations for sheets, micro-interactions and the button press sink. */
   object Motion {
-    const val sheetMillis = 520
-    const val microMillis = 280
-    const val pressMillis = 150
+    const val SHEET_MILLIS = 520
+    const val MICRO_MILLIS = 280
+    const val PRESS_MILLIS = 150
   }
 
   /** The width of every hairline that carries the layout. */

@@ -210,7 +210,12 @@ fun PillButton(
   ) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
       if (icon != null) {
-        LucideIcon(icon = icon, contentDescription = null, size = 15.dp, tint = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA))
+        LucideIcon(
+          icon = icon,
+          contentDescription = null,
+          size = 15.dp,
+          tint = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA),
+        )
         Box(Modifier.size(PigkinTokens.Spacing.s8))
       }
       Text(

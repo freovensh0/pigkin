@@ -86,7 +86,8 @@ fun RoundIconButton(
   iconSize: Dp = PigkinTokens.IconSize.md,
 ) {
   val colors = pigkinColors
-  val base = if (background == colors.accent || background == colors.destructive) colors.buttonSignalBase else background
+  val base =
+    if (background == colors.accent || background == colors.destructive) colors.buttonSignalBase else background
   Box(
     modifier = modifier.roundButton(size = 28.dp, background = base, enabled = enabled, onClick = onClick),
     contentAlignment = Alignment.Center,
@@ -132,7 +133,12 @@ internal fun Modifier.roundButton(size: Dp, background: Color, enabled: Boolean,
         minWidth = size.coerceAtLeast(PigkinTokens.minTouchTarget),
         minHeight = size.coerceAtLeast(PigkinTokens.minTouchTarget),
       )
-  val filled = if (background == Color.Transparent) sized.clip(CircleShape) else sized.glossButton(CircleShape, background)
+  val filled =
+    if (background == Color.Transparent) {
+      sized.clip(CircleShape)
+    } else {
+      sized.glossButton(CircleShape, background)
+    }
   return filled.clickable(enabled = enabled, onClick = onClick)
 }
 
