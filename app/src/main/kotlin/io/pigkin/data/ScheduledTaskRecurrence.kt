@@ -22,10 +22,16 @@ internal fun nextDueAtMillis(
   }.toSet()
   return when (recurrence) {
     ScheduledTaskRecurrence.ONCE -> null
+
     ScheduledTaskRecurrence.DAILY -> steppedDueAt(dueAt, Calendar.DATE, 1, now)
+
     ScheduledTaskRecurrence.WEEKLY ->
-      if (selected.isEmpty()) steppedDueAt(dueAt, Calendar.DATE, 7, now)
-      else nextWeekday(now, dueAt, selected)
+      if (selected.isEmpty()) {
+        steppedDueAt(dueAt, Calendar.DATE, 7, now)
+      } else {
+        nextWeekday(now, dueAt, selected)
+      }
+
     ScheduledTaskRecurrence.MONTHLY -> nextMonthDay(now, dueAt, selected.ifEmpty { setOf(dayOfMonth(dueAt)) })
   }
 }
