@@ -113,7 +113,12 @@ internal fun SidebarButton(onToggleSidebar: () -> Unit) {
   val description = stringResource(R.string.chat_toggle_sidebar)
   Box(
     modifier = Modifier
-      .roundButton(size = HeaderButtonSize, background = pigkinColors.surface2, enabled = true, onClick = onToggleSidebar)
+      .roundButton(
+        size = HeaderButtonSize,
+        background = pigkinColors.surface2,
+        enabled = true,
+        onClick = onToggleSidebar,
+      )
       .semantics { contentDescription = description },
     contentAlignment = Alignment.Center,
   ) {

@@ -288,4 +288,3 @@ private class AboveAnchor(private val gap: Int) : PopupPositionProvider {
     return IntOffset(x, if (above >= gap) above else anchorBounds.bottom + gap)
   }
 }
-
