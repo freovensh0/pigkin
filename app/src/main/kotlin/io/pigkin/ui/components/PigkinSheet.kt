@@ -94,12 +94,14 @@ fun PigkinSheet(
     shape = SHEET_SHAPE,
     containerColor = pigkinColors.surface1,
     contentColor = pigkinColors.foreground,
+    tonalElevation = 0.dp,
+    shadowElevation = 0.dp,
     dragHandle = {
       BottomSheetDefaults.DragHandle(
         width = 40.dp,
         height = 4.dp,
         shape = RoundedCornerShape(4.dp),
-        color = pigkinColors.surface3,
+        color = pigkinColors.borderAccent,
       )
     },
   ) {
@@ -181,7 +183,7 @@ private const val TOUCH_HOLD_MILLIS = 120L
 /** The share of a closing sheet's content still on screen when the action it closed for runs. */
 private const val OUT_OF_SIGHT_FRACTION = 0.1f
 
-private val SHEET_SHAPE = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+private val SHEET_SHAPE = RoundedCornerShape(topStart = PigkinTokens.Radius.md, topEnd = PigkinTokens.Radius.md)
 
 /**
  * Keeps a touch from moving the sheet where it can't go. Material hands a list's leftover scroll and fling to the

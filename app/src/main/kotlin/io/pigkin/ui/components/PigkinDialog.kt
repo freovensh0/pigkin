@@ -1,28 +1,29 @@
 package io.pigkin.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -45,7 +49,7 @@ import androidx.compose.ui.window.DialogProperties
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 
-/** A dialog's confirm button: its [label], enabled while [enabled], and red when [destructive], cobalt otherwise. */
+/** A dialog's confirm button: its [label], enabled while [enabled], and signal-coloured either way. */
 class DialogConfirm(
   val label: String,
   val onClick: () -> Unit,
@@ -82,14 +86,20 @@ fun PigkinDialog(
         .fillMaxWidth()
         .clip(DIALOG_SHAPE)
         .background(colors.surface1)
-        .padding(start = 18.dp, top = 20.dp, end = 18.dp, bottom = 14.dp),
+        .border(PigkinTokens.hairline, colors.border, DIALOG_SHAPE)
+        .padding(
+          start = PigkinTokens.Spacing.s16,
+          top = PigkinTokens.Spacing.s24,
+          end = PigkinTokens.Spacing.s16,
+          bottom = PigkinTokens.Spacing.s16,
+        ),
     ) {
       if (icon != null) DialogIconTile(icon, confirm.destructive)
       Text(
         text = title,
         color = colors.foreground,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.ExtraBold,
+        fontSize = PigkinTokens.FontSize.xl,
+        fontWeight = FontWeight.SemiBold,
         lineHeight = 24.sp,
       )
       if (text != null) {
@@ -119,7 +129,7 @@ fun PigkinDialog(
   }
 }
 
-/** The tile naming a dialog's kind of action, red for a [destructive] one and cobalt otherwise. */
+/** The tile naming a dialog's kind of action, edged in the signal colour for a [destructive] one and neutral otherwise. */
 @Composable
 private fun DialogIconTile(@DrawableRes icon: Int, destructive: Boolean) {
   val colors = pigkinColors
@@ -127,25 +137,30 @@ private fun DialogIconTile(@DrawableRes icon: Int, destructive: Boolean) {
     modifier = Modifier
       .padding(bottom = PigkinTokens.Spacing.s12)
       .size(40.dp)
-      .clip(RoundedCornerShape(8.dp))
-      .background(if (destructive) colors.dangerSoft else colors.accentSoft),
+      .clip(RoundedCornerShape(PigkinTokens.Radius.md))
+      .background(colors.surface2)
+      .border(
+        PigkinTokens.hairline,
+        if (destructive) colors.destructive else colors.border,
+        RoundedCornerShape(PigkinTokens.Radius.md),
+      ),
     contentAlignment = Alignment.Center,
   ) {
     LucideIcon(
       icon = icon,
       contentDescription = null,
       size = PigkinTokens.IconSize.lg,
-      tint = if (destructive) colors.destructive else colors.accent,
+      tint = if (destructive) colors.destructive else colors.foregroundMuted,
     )
   }
 }
 
-private val DIALOG_SHAPE = RoundedCornerShape(12.dp)
+private val DIALOG_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)
 
 /** The colours of a [PillButton]. */
 enum class PillTone { Primary, Destructive, Tonal }
 
-/** A fully rounded button, 40dp tall, whose [label] wraps onto a second line rather than cutting off. */
+/** A gloss-coated pill button, at least 48dp tall, whose [label] wraps onto a second line rather than cutting off. */
 @Composable
 fun PillButton(
   label: String,
@@ -156,43 +171,64 @@ fun PillButton(
   @DrawableRes icon: Int? = null,
 ) {
   val colors = pigkinColors
-  val (container, content) = when (tone) {
-    PillTone.Primary -> colors.accent to colors.accentForeground
-    PillTone.Destructive -> colors.destructive to colors.destructiveForeground
-    PillTone.Tonal -> colors.surface2 to colors.foregroundMuted
-  }
-  Button(
-    onClick = onClick,
-    modifier = modifier.heightIn(min = PigkinTokens.minTouchTarget),
-    enabled = enabled,
-    shape = RoundedCornerShape(8.dp),
-    colors = ButtonDefaults.buttonColors(
-      containerColor = container,
-      contentColor = content,
-      disabledContainerColor = container.copy(alpha = DISABLED_ALPHA * container.alpha),
-      disabledContentColor = content.copy(alpha = DISABLED_ALPHA),
-    ),
-    contentPadding = PaddingValues(horizontal = PigkinTokens.Spacing.s16, vertical = PigkinTokens.Spacing.s8),
-  ) {
-    if (icon != null) {
-      LucideIcon(icon = icon, contentDescription = null, size = 15.dp, tint = LocalContentColor.current)
-      Box(Modifier.size(PigkinTokens.Spacing.s8))
+  val (base, ink) =
+    when (tone) {
+      PillTone.Primary -> colors.buttonSignalBase to colors.buttonInkSignal
+      PillTone.Destructive -> colors.buttonSignalBase to colors.buttonInkSignal
+      PillTone.Tonal -> colors.buttonBase to colors.buttonInk
     }
-    Text(
-      text = label,
-      fontSize = PigkinTokens.FontSize.base,
-      fontWeight = FontWeight.SemiBold,
-      textAlign = TextAlign.Center,
-      maxLines = 2,
-      overflow = TextOverflow.Ellipsis,
-    )
+  val interaction = remember { MutableInteractionSource() }
+  val pressed by interaction.collectIsPressedAsState()
+  val scale by animateFloatAsState(
+    targetValue = if (pressed) 0.97f else 1f,
+    animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
+    label = "PillButtonPress",
+  )
+  val sinkPx = with(LocalDensity.current) { 2.dp.toPx() }
+  Box(
+    modifier = modifier
+      .heightIn(min = PigkinTokens.minTouchTarget)
+      .graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+        translationY = if (pressed) sinkPx else 0f
+      }
+      .glossButton(
+        CircleShape,
+        if (enabled) base else base.copy(alpha = DISABLED_ALPHA),
+      )
+      .clickable(
+        enabled = enabled,
+        interactionSource = interaction,
+        indication = null,
+        role = Role.Button,
+        onClick = onClick,
+      )
+      .padding(horizontal = PigkinTokens.Spacing.s16, vertical = PigkinTokens.Spacing.s8),
+    contentAlignment = Alignment.Center,
+  ) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+      if (icon != null) {
+        LucideIcon(icon = icon, contentDescription = null, size = 15.dp, tint = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA))
+        Box(Modifier.size(PigkinTokens.Spacing.s8))
+      }
+      Text(
+        text = label,
+        color = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA),
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Medium,
+        textAlign = TextAlign.Center,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
   }
 }
 
 private const val DISABLED_ALPHA = 0.4f
 
 /**
- * A dialog's one-line field: an inset well under a cobalt ring while focused, with the [placeholder] while it's empty
+ * A dialog's one-line field: an inset well under a signal ring while focused, with the [placeholder] while it's empty
  * and any [trailing] control, such as a password's Show, at its end.
  */
 @Composable
@@ -208,7 +244,7 @@ fun DialogTextField(
   val colors = pigkinColors
   val interaction = remember { MutableInteractionSource() }
   val focused by interaction.collectIsFocusedAsState()
-  val shape = RoundedCornerShape(8.dp)
+  val shape = RoundedCornerShape(PigkinTokens.Radius.md)
   val style = LocalTextStyle.current.merge(
     TextStyle(color = colors.foreground, fontSize = PigkinTokens.FontSize.content),
   )
@@ -228,7 +264,7 @@ fun DialogTextField(
           .fillMaxWidth()
           .clip(shape)
           .background(colors.surface0)
-          .border(if (focused) 1.5.dp else 1.dp, if (focused) colors.accent else colors.border, shape)
+          .border(PigkinTokens.hairline, if (focused) colors.accent else colors.border, shape)
           .heightIn(min = PigkinTokens.minTouchTarget)
           .padding(start = 14.dp, end = if (trailing == null) 14.dp else 4.dp),
         verticalAlignment = Alignment.CenterVertically,

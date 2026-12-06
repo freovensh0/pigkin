@@ -4,8 +4,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Pigkin's palette: eight chrome roles, plus the content colours that code needs. Git status, diffs and terminal ANSI
- * output are content rather than chrome, so they keep their own hues in both themes.
+ * Pigkin's palette: a monochrome instrument ramp, one crimson signal colour for action and state, plus the content
+ * colours code needs. Git status, diffs and terminal ANSI output are content rather than chrome, so they keep their
+ * own hues in both themes.
  */
 @Immutable
 data class PigkinColors(
@@ -20,17 +21,17 @@ data class PigkinColors(
   val surface3: Color,
   val sidebar: Color,
   val foreground: Color,
-  /** [foreground] at 70%: secondary text. */
+  /** Secondary text. */
   val foregroundMuted: Color,
-  /** [foreground] at 45%: hints and disabled text. */
+  /** Hints and disabled text. */
   val foregroundExtraMuted: Color,
-  /** The outline ink at 20%: dividers and inactive field borders. */
+  /** Hairline dividers and inactive field borders. */
   val border: Color,
-  /** The outline ink at 32%: panel edges and status dots. */
+  /** Stronger panel edges and status dots. */
   val borderAccent: Color,
   val accent: Color,
   val accentForeground: Color,
-  /** [accent] at 16%: a selection wash behind accent text. */
+  /** [accent] at a low alpha: a selection wash behind accent text. */
   val accentSoft: Color,
   /** The accent on an inverse surface, such as a snackbar's action. */
   val accentInverse: Color,
@@ -51,36 +52,51 @@ data class PigkinColors(
   val warningSoft: Color get() = dotWarning.copy(alpha = if (isDark) 0.14f else 0.12f)
   val dangerSoft: Color get() = dotDanger.copy(alpha = if (isDark) 0.14f else 0.10f)
   val infoSoft: Color get() = info.copy(alpha = 0.12f)
+
+  /** The opaque base under a neutral gloss-coated button. */
+  val buttonBase: Color get() = ButtonBase
+
+  /** The opaque base under the signal button. */
+  val buttonSignalBase: Color get() = ButtonSignalBase
+
+  /** Button labels and icons on [buttonBase]: muted, so they sit inside the surface. */
+  val buttonInk: Color get() = ButtonInk
+
+  /** Button labels and icons on [buttonSignalBase]. */
+  val buttonInkSignal: Color get() = ButtonInkSignal
 }
 
-private val OutlineLight = Color(0xFFC9C9D1)
-private val OutlineDark = Color(0xFF1C1C1F)
+private val ButtonBase = Color(0xFF181818)
+private val ButtonSignalBase = Color(0xFF8F1218)
+private val ButtonInk = Color(0xFFC2C2BE)
+private val ButtonInkSignal = Color(0xFFD6C8C9)
+
+private val Signal = Color(0xFFD81F26)
 
 /**
- * Porcelain: the light theme. It is a token flip of [StoneColors], with the same components and layout. The accent is
- * darker than the dark theme's so white text on it keeps 4.5:1.
+ * Porcelain: the light theme. It is a token flip of [StoneColors], with the same components and layout.
  */
 val PorcelainColors =
   PigkinColors(
     isDark = false,
-    surface0 = Color(0xFFFAFAF8),
+    surface0 = Color(0xFFF5F5F5),
     surface1 = Color(0xFFFFFFFF),
-    surface2 = Color(0xFFF0F0ED),
-    surface3 = Color(0xFFE4E4E1),
-    sidebar = Color(0xFFFAFAF8),
-    foreground = Color(0xFF151517),
-    foregroundMuted = Color(0xFF5C5C63),
-    foregroundExtraMuted = Color(0xFF8E8E94),
-    border = OutlineDark.copy(alpha = 0.20f),
-    borderAccent = OutlineDark.copy(alpha = 0.32f),
-    accent = Color(0xFF2F5C7A),
-    accentForeground = Color(0xFFFFFFFF),
-    accentSoft = Color(0xFF2F5C7A).copy(alpha = 0.16f),
-    accentInverse = Color(0xFF2F5C7A),
-    destructive = Color(0xFFC62A2F),
-    destructiveForeground = Color(0xFFFFFFFF),
+    surface2 = Color(0xFFEEEEEE),
+    surface3 = Color(0xFFE2E2E2),
+    sidebar = Color(0xFFF5F5F5),
+    foreground = Color(0xFF0A0A0A),
+    foregroundMuted = Color(0xFF666666),
+    foregroundExtraMuted = Color(0xFF767670),
+    border = Color(0xFFD6D6D6),
+    borderAccent = Color(0xFFBFBFBF),
+    accent = Signal,
+    accentForeground = ButtonInkSignal,
+    accentSoft = Signal.copy(alpha = 0.08f),
+    accentInverse = Signal,
+    destructive = Color(0xFFB3121A),
+    destructiveForeground = Color(0xFFFFF1F1),
     dotSuccess = Color(0xFF187046),
-    dotDanger = Color(0xFFC62A2F),
+    dotDanger = Color(0xFFB3121A),
     dotWarning = Color(0xFF8A5A00),
     info = Color(0xFF25676A),
     extension = Color(0xFF7A4789),
@@ -91,22 +107,22 @@ val PorcelainColors =
 val StoneColors =
   PigkinColors(
     isDark = true,
-    surface0 = Color(0xFF0F0F11),
-    surface1 = Color(0xFF17171A),
-    surface2 = Color(0xFF1F1F23),
-    surface3 = Color(0xFF29292E),
-    sidebar = Color(0xFF0F0F11),
-    foreground = Color(0xFFE9E9EC),
-    foregroundMuted = Color(0xFFA8A8B0),
-    foregroundExtraMuted = Color(0xFF6C6C74),
-    border = OutlineLight.copy(alpha = 0.20f),
-    borderAccent = OutlineLight.copy(alpha = 0.32f),
-    accent = Color(0xFF4C6B8A),
-    accentForeground = Color(0xFFF2F5F8),
-    accentSoft = Color(0xFF4C6B8A).copy(alpha = 0.16f),
-    accentInverse = Color(0xFF4C6B8A),
+    surface0 = Color(0xFF080808),
+    surface1 = Color(0xFF111111),
+    surface2 = Color(0xFF1A1A1A),
+    surface3 = Color(0xFF242424),
+    sidebar = Color(0xFF080808),
+    foreground = Color(0xFFF4F4F2),
+    foregroundMuted = Color(0xFF8A8A86),
+    foregroundExtraMuted = Color(0xFF666660),
+    border = Color(0xFF2E2E2E),
+    borderAccent = Color(0xFF3D3D3D),
+    accent = Signal,
+    accentForeground = ButtonInkSignal,
+    accentSoft = Signal.copy(alpha = 0.12f),
+    accentInverse = Signal,
     destructive = Color(0xFFE5484D),
-    destructiveForeground = Color(0xFFFFFFFF),
+    destructiveForeground = Color(0xFFFFF1F1),
     dotSuccess = Color(0xFF5FD49A),
     dotDanger = Color(0xFFE5484D),
     dotWarning = Color(0xFFF0A22E),

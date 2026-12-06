@@ -3,7 +3,7 @@ package io.pigkin.ui.theme
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Pigkin's spacing, type and shape scale. */
+/** Pigkin's spacing, type, shape and motion scale: an 8dp grid with 4dp subdivisions, sharp containers. */
 object PigkinTokens {
   object Spacing {
     val s2 = 2.dp
@@ -19,18 +19,18 @@ object PigkinTokens {
 
   object FontSize {
     val code = 12.sp
-    val content = 14.sp
+    val content = 15.sp
     val sm = 12.sp
-    val base = 14.sp
-    val lg = 16.sp
-    val xl = 16.sp
-    val xxl = 20.sp
-    val meta = 12.sp
-    val title = 16.sp
+    val base = 15.sp
+    val lg = 17.sp
+    val xl = 20.sp
+    val xxl = 24.sp
+    val meta = 11.sp
+    val title = 17.sp
   }
 
   object LineHeight {
-    val markdown = 22.sp
+    val markdown = 23.sp
     val code = 18.sp
   }
 
@@ -40,17 +40,28 @@ object PigkinTokens {
     val md = 8.dp
     val lg = 8.dp
     val xl = 8.dp
-    val xxl = 12.dp
+    val xxl = 8.dp
   }
+
+  /** Motion durations for sheets, micro-interactions and the button press sink. */
+  object Motion {
+    const val sheetMillis = 520
+    const val microMillis = 280
+    const val pressMillis = 150
+  }
+
+  /** The width of every hairline that carries the layout. */
+  val hairline = 1.dp
 
   /** The smallest tappable area, per Android accessibility guidance. */
   val minTouchTarget = 48.dp
 
   object IconSize {
     val xs = 12.dp
-    val sm = 14.dp
+    val sm = 16.dp
     val md = 16.dp
     val lg = 20.dp
+    val xl = 24.dp
   }
 
   val contentMaxWidth = 820.dp

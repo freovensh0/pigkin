@@ -3,6 +3,7 @@ package io.pigkin.ui.components
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +29,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -79,24 +85,56 @@ fun RoundIconButton(
   tint: Color = pigkinColors.foreground,
   iconSize: Dp = PigkinTokens.IconSize.md,
 ) {
+  val colors = pigkinColors
+  val base = if (background == colors.accent || background == colors.destructive) colors.buttonSignalBase else background
   Box(
-    modifier = modifier.roundButton(size = 28.dp, background = background, enabled = enabled, onClick = onClick),
+    modifier = modifier.roundButton(size = 28.dp, background = base, enabled = enabled, onClick = onClick),
     contentAlignment = Alignment.Center,
   ) {
     LucideIcon(icon = icon, contentDescription = contentDescription, size = iconSize, tint = tint)
   }
 }
 
+/**
+ * A physical button surface: an opaque [base] under a thin gloss coat. The centre reads recessed, with a dark radial
+ * inset, a short specular line at the top, a fine bright rim all round and a soft outer shadow. Buttons only; panels
+ * and text-heavy lists stay flat and hairline-divided.
+ */
+internal fun Modifier.glossButton(shape: Shape, base: Color): Modifier =
+  shadow(elevation = 6.dp, shape = shape, clip = false)
+    .clip(shape)
+    .background(base, shape)
+    .drawBehind {
+      drawRect(
+        brush =
+          Brush.verticalGradient(
+            colors = listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.05f), Color.Transparent),
+            startY = 0f,
+            endY = size.height * 0.26f,
+          ),
+      )
+      drawRect(
+        brush =
+          Brush.radialGradient(
+            colors = listOf(Color.Black.copy(alpha = 0.55f), Color.Black.copy(alpha = 0.20f), Color.Transparent),
+            center = Offset(size.width / 2f, size.height / 2f),
+            radius = maxOf(size.width, size.height) * 0.72f,
+          ),
+      )
+    }
+    .border(PigkinTokens.hairline, Color.White.copy(alpha = 0.18f), shape)
+
 /** A circle filled with [background] that calls [onClick], at least 48dp across so it stays tappable. */
-internal fun Modifier.roundButton(size: Dp, background: Color, enabled: Boolean, onClick: () -> Unit): Modifier =
-  alpha(if (enabled) 1f else 0.5f)
-    .sizeIn(
-      minWidth = size.coerceAtLeast(PigkinTokens.minTouchTarget),
-      minHeight = size.coerceAtLeast(PigkinTokens.minTouchTarget),
-    )
-    .clip(CircleShape)
-    .background(background)
-    .clickable(enabled = enabled, onClick = onClick)
+internal fun Modifier.roundButton(size: Dp, background: Color, enabled: Boolean, onClick: () -> Unit): Modifier {
+  val sized =
+    alpha(if (enabled) 1f else 0.5f)
+      .sizeIn(
+        minWidth = size.coerceAtLeast(PigkinTokens.minTouchTarget),
+        minHeight = size.coerceAtLeast(PigkinTokens.minTouchTarget),
+      )
+  val filled = if (background == Color.Transparent) sized.clip(CircleShape) else sized.glossButton(CircleShape, background)
+  return filled.clickable(enabled = enabled, onClick = onClick)
+}
 
 /**
  * A muted one-line caption that, when it doesn't fit, pans to its end and around again every few seconds, so all of it
@@ -142,7 +180,12 @@ fun SheetRow(
           .heightIn(min = PigkinTokens.minTouchTarget)
           .alpha(if (enabled) 1f else 0.5f)
           .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
-          .padding(horizontal = PigkinTokens.Spacing.s16),
+          .padding(horizontal = PigkinTokens.Spacing.s16)
+          .drawBehind {
+            val inset = PigkinTokens.Spacing.s16.toPx()
+            val y = size.height - PigkinTokens.hairline.toPx() / 2f
+            drawLine(colors.border, Offset(inset, y), Offset(size.width - inset, y), PigkinTokens.hairline.toPx())
+          },
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s12),
     ) {
@@ -201,16 +244,17 @@ internal fun CapsLabel(
   text: String,
   color: Color,
   modifier: Modifier = Modifier,
-  fontSize: TextUnit = 12.sp,
-  fontWeight: FontWeight = FontWeight.ExtraBold,
+  fontSize: TextUnit = PigkinTokens.FontSize.meta,
+  fontWeight: FontWeight = FontWeight.Bold,
 ) {
   Text(
     text = text.toUpperCase(LocaleList.current),
     modifier = modifier.semantics { contentDescription = text },
     color = color,
+    fontFamily = PigkinFonts.mono,
     fontSize = fontSize,
-    fontWeight = fontWeight,
-    letterSpacing = 0.06.em,
+    fontWeight = if (fontWeight.weight >= FontWeight.SemiBold.weight) FontWeight.Bold else FontWeight.Normal,
+    letterSpacing = 0.08.em,
     maxLines = 1,
   )
 }

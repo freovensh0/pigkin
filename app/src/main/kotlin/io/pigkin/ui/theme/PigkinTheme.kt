@@ -1,8 +1,10 @@
 package io.pigkin.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -42,7 +44,7 @@ fun PigkinTheme(content: @Composable () -> Unit) {
       onSurface = colors.foreground,
       surfaceVariant = colors.surface2,
       onSurfaceVariant = colors.foregroundMuted,
-      surfaceTint = colors.accent,
+      surfaceTint = colors.surface0,
       inverseSurface = colors.foreground,
       inverseOnSurface = colors.surface0,
       inversePrimary = colors.accent,
@@ -59,11 +61,21 @@ fun PigkinTheme(content: @Composable () -> Unit) {
       onError = colors.destructiveForeground,
     )
   CompositionLocalProvider(LocalPigkinColors provides colors) {
-    MaterialTheme(colorScheme = scheme, typography = PigkinTypography) {
+    MaterialTheme(colorScheme = scheme, typography = PigkinTypography, shapes = PigkinShapes) {
       CompositionLocalProvider(LocalContentColor provides colors.foreground, content = content)
     }
   }
 }
+
+/** Material components take the same sharp containers as the rest of the app: no soft rounding on the shell. */
+private val PigkinShapes =
+  Shapes(
+    extraSmall = RoundedCornerShape(PigkinTokens.Radius.sm),
+    small = RoundedCornerShape(PigkinTokens.Radius.base),
+    medium = RoundedCornerShape(PigkinTokens.Radius.md),
+    large = RoundedCornerShape(PigkinTokens.Radius.lg),
+    extraLarge = RoundedCornerShape(PigkinTokens.Radius.xl),
+  )
 
 /**
  * Material's type scale in Manrope with ligatures off. The body styles take the base size; there's no colour in

@@ -23,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -87,11 +89,16 @@ fun HeaderBar(
   leading: @Composable RowScope.() -> Unit = {},
   trailing: @Composable RowScope.() -> Unit = {},
 ) {
+  val colors = pigkinColors
   Row(
     modifier =
       modifier
         .fillMaxWidth()
-        .background(pigkinColors.surface0)
+        .background(colors.surface0)
+        .drawBehind {
+          val y = size.height - PigkinTokens.hairline.toPx() / 2f
+          drawLine(colors.border, Offset(0f, y), Offset(size.width, y), PigkinTokens.hairline.toPx())
+        }
         .windowInsetsPadding(WindowInsets.statusBars)
         .heightIn(min = HeaderBarHeight)
         .padding(horizontal = PigkinTokens.Spacing.s12, vertical = PigkinTokens.Spacing.s4),
@@ -104,7 +111,7 @@ fun HeaderBar(
         text = title,
         color = pigkinColors.foreground,
         fontSize = PigkinTokens.FontSize.title,
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.SemiBold,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
