@@ -113,21 +113,21 @@ internal fun StepCard(spec: StepSpec, number: Int, modifier: Modifier = Modifier
     spec.waiting?.let { WaitingRow(it) }
     spec.extra?.invoke()
     spec.note?.let { StepText(it) }
-    if (spec.buttons.isNotEmpty()) {
-      FlowRow(
-        modifier = Modifier.padding(top = PigkinTokens.Spacing.s4),
-        horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s8),
-        verticalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s8),
-      ) {
-        spec.buttons.forEachIndexed { index, button ->
-          // Once a step is done its buttons only redo it, so none of them is the main action any more.
-          if (index == 0 && spec.status != StepStatus.Done) {
-            PillButton(label = button.label, onClick = button.onClick, enabled = button.enabled)
-          } else {
-            PillButton(label = button.label, onClick = button.onClick, tone = PillTone.Tonal, enabled = button.enabled)
-          }
-        }
-      }
+    if (spec.buttons.isNotEmpty()) StepButtons(spec)
+  }
+}
+
+/** A step's actions: the first is the signal pill unless the step is done, when its buttons only redo it. */
+@Composable
+private fun StepButtons(spec: StepSpec) {
+  FlowRow(
+    modifier = Modifier.padding(top = PigkinTokens.Spacing.s4),
+    horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s8),
+    verticalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s8),
+  ) {
+    spec.buttons.forEachIndexed { index, button ->
+      val tone = if (index == 0 && spec.status != StepStatus.Done) PillTone.Primary else PillTone.Tonal
+      PillButton(label = button.label, onClick = button.onClick, tone = tone, enabled = button.enabled)
     }
   }
 }
