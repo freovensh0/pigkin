@@ -3,6 +3,7 @@ package io.pigkin.ui.workspace
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -115,7 +116,8 @@ private fun ActionTile(action: TabAction, modifier: Modifier) {
     modifier = modifier
       .heightIn(min = TILE_HEIGHT)
       .clip(TILE_SHAPE)
-      .background(colors.surface2)
+      .background(colors.surface1)
+      .border(PigkinTokens.hairline, colors.border, TILE_SHAPE)
       .clickable(enabled = onClick != null, role = Role.Button) { onClick?.invoke() }
       .alpha(if (onClick != null) 1f else DISABLED_ALPHA)
       .padding(horizontal = PigkinTokens.Spacing.s6, vertical = PigkinTokens.Spacing.s12),
@@ -145,4 +147,4 @@ private const val TILES_PER_ROW = 3
 private const val DISABLED_ALPHA = 0.4f
 private val TILE_GAP = 8.dp
 private val TILE_HEIGHT = 68.dp
-private val TILE_SHAPE = RoundedCornerShape(8.dp)
+private val TILE_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)

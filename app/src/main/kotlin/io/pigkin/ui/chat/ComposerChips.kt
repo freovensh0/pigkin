@@ -1,6 +1,7 @@
 package io.pigkin.ui.chat
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -55,7 +56,7 @@ private fun ChipText(text: String, modifier: Modifier = Modifier) {
   Text(
     text = text,
     modifier = modifier,
-    color = pigkinColors.foreground,
+    color = pigkinColors.foregroundMuted,
     fontSize = 12.sp,
     fontWeight = FontWeight.Medium,
     maxLines = 1,
@@ -63,7 +64,7 @@ private fun ChipText(text: String, modifier: Modifier = Modifier) {
   )
 }
 
-/** A 30dp pill on surface2 in the composer toolbar. */
+/** A pill in the composer toolbar: surface2 with a hairline edge and muted ink, at the full touch target height. */
 @Composable
 private fun ToolbarChip(
   onClick: () -> Unit,
@@ -71,12 +72,14 @@ private fun ToolbarChip(
   modifier: Modifier = Modifier,
   content: @Composable RowScope.() -> Unit,
 ) {
+  val colors = pigkinColors
   Row(
     modifier =
       modifier
         .heightIn(min = PigkinTokens.minTouchTarget)
         .clip(CircleShape)
-        .background(pigkinColors.surface2)
+        .background(colors.surface2)
+        .border(PigkinTokens.hairline, colors.border, CircleShape)
         .clickable(onClickLabel = onClickLabel, onClick = onClick)
         .padding(horizontal = 10.dp),
     verticalAlignment = Alignment.CenterVertically,

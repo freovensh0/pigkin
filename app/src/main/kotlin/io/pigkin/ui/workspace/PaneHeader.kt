@@ -1,17 +1,12 @@
 package io.pigkin.ui.workspace
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -118,10 +113,7 @@ internal fun SidebarButton(onToggleSidebar: () -> Unit) {
   val description = stringResource(R.string.chat_toggle_sidebar)
   Box(
     modifier = Modifier
-      .size(HeaderButtonSize)
-      .clip(POT_SHAPE)
-      .background(pigkinColors.surface2)
-      .clickable(role = Role.Button, onClick = onToggleSidebar)
+      .roundButton(size = HeaderButtonSize, background = pigkinColors.surface2, enabled = true, onClick = onToggleSidebar)
       .semantics { contentDescription = description },
     contentAlignment = Alignment.Center,
   ) {
@@ -129,7 +121,6 @@ internal fun SidebarButton(onToggleSidebar: () -> Unit) {
   }
 }
 
-private val POT_SHAPE = RoundedCornerShape(8.dp)
 private val POT_SIZE = 24.dp
 private const val MAX_SHOWN_TABS = 99
 private val TABS_ICON_SIZE = 22.dp

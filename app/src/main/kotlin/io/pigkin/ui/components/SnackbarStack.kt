@@ -164,7 +164,7 @@ private fun StackedSnackbar(state: SnackbarStackState, entry: SnackbarEntry) {
             ) { Text(text = label, fontWeight = FontWeight.ExtraBold) }
           }
         },
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(PigkinTokens.Radius.md),
         containerColor = colors.foreground,
         contentColor = colors.surface0,
       ) { Text(text = entry.message, fontWeight = FontWeight.Medium) }

@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,6 +46,7 @@ import io.pigkin.ui.components.SimmeringPot
 import io.pigkin.ui.components.StatusDot
 import io.pigkin.ui.files.fileIcon
 import io.pigkin.ui.terminal.terminalTitle
+import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 
@@ -157,7 +160,7 @@ internal fun CommitTabRow(
   )
 }
 
-/** A tab's row: its [mark] in a tile, its title over its [detail], and its actions; the shown tab is a raised card. */
+/** A tab's row: its [mark] in a tile, its title over its [detail], and its actions; the shown tab sits on surface2 with a signal dot. */
 @Composable
 private fun TabRow(
   mark: @Composable () -> Unit,
@@ -182,6 +185,10 @@ private fun TabRow(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s12),
   ) {
+    // A signal dot on the shown tab, in a slot every row keeps so the tiles line up.
+    Box(modifier = Modifier.width(6.dp), contentAlignment = Alignment.Center) {
+      if (current) StatusDot(colors.accent)
+    }
     Box(
       modifier = Modifier
         .size(MARK_TILE_SIZE)
@@ -210,9 +217,9 @@ private fun TabRow(
   }
 }
 
-private val ROW_SHAPE = RoundedCornerShape(8.dp)
+private val ROW_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)
 private val MARK_TILE_SIZE = 32.dp
-private val MARK_TILE_SHAPE = RoundedCornerShape(4.dp)
+private val MARK_TILE_SHAPE = RoundedCornerShape(PigkinTokens.Radius.sm)
 private val TITLE_SIZE = 14.sp
 
 /** A row's second line; a long one keeps its end, where a folder path names the folder. */
@@ -222,6 +229,7 @@ private fun DetailText(text: String) {
     text = text,
     color = pigkinColors.foregroundMuted,
     fontSize = PigkinTokens.FontSize.sm,
+    style = LocalTextStyle.current.copy(fontFeatureSettings = PigkinFonts.TABULAR),
     maxLines = 1,
     overflow = TextOverflow.StartEllipsis,
   )

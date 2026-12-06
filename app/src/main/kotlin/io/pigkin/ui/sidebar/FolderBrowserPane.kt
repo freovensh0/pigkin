@@ -174,7 +174,7 @@ private fun ColumnScope.Browser(
   val busy = state.loading || state.adding
   PlaceTabs(state.places, path = listing?.path, enabled = !busy, onPick = state::navigate)
   FolderList(state, Modifier.weight(1f))
-  HorizontalDivider(thickness = 1.dp, color = pigkinColors.border)
+  HorizontalDivider(thickness = PigkinTokens.hairline, color = pigkinColors.border)
   Row(
     modifier = Modifier
       .fillMaxWidth()
@@ -346,7 +346,7 @@ private fun PlaceTabs(places: List<FolderPlace>, path: String?, enabled: Boolean
         }
       }
     }
-    HorizontalDivider(thickness = 1.dp, color = colors.border)
+    HorizontalDivider(thickness = PigkinTokens.hairline, color = colors.border)
   }
 }
 

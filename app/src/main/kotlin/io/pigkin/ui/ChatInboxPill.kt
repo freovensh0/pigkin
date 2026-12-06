@@ -29,6 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
@@ -44,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -70,6 +70,7 @@ import io.pigkin.agent.InboxReason
 import io.pigkin.appGraph
 import io.pigkin.ui.components.HeaderBarHeight
 import io.pigkin.ui.components.LucideIcon
+import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 import kotlinx.coroutines.delay
@@ -168,7 +169,6 @@ private fun InboxPill(entries: List<InboxEntry>, expanded: Boolean, onTap: () ->
     Row(
       modifier = Modifier
         .widthIn(max = PILL_MAX_WIDTH)
-        .shadow(PILL_ELEVATION, CircleShape)
         .clip(CircleShape)
         .background(colors.foreground)
         .clickable(onClickLabel = tapLabel, onClick = onTap)
@@ -253,9 +253,9 @@ private fun InboxTray(entries: List<InboxEntry>, onOpen: (InboxEntry) -> Unit, o
     modifier = Modifier
       .widthIn(max = TRAY_MAX_WIDTH)
       .fillMaxWidth()
-      .shadow(TRAY_ELEVATION, TRAY_SHAPE)
       .clip(TRAY_SHAPE)
       .background(colors.surface1)
+      .border(PigkinTokens.hairline, colors.border, TRAY_SHAPE)
       .padding(
         start = PigkinTokens.Spacing.s8,
         top = 10.dp,
@@ -346,6 +346,7 @@ private fun InboxRow(entry: InboxEntry, now: Long, onOpen: (InboxEntry) -> Unit)
       modifier = Modifier.padding(top = PigkinTokens.Spacing.s2),
       color = colors.foregroundExtraMuted,
       fontSize = PigkinTokens.FontSize.sm,
+      style = LocalTextStyle.current.copy(fontFeatureSettings = PigkinFonts.TABULAR),
       maxLines = 1,
     )
   }
@@ -419,15 +420,13 @@ private fun timeAgo(at: Long, now: Long): String = if (now - at < DateUtils.MINU
 /** Wide enough for a short title and what happened; a longer title is cut short rather than cover the chat. */
 private val PILL_MAX_WIDTH = 260.dp
 private val PILL_HEIGHT = 34.dp
-private val PILL_ELEVATION = 2.dp
 private val PILL_BADGE_SIZE = 22.dp
 private val PILL_TEXT_SIZE = 12.sp
 private const val PILL_DIM_ALPHA = 0.65f
-private val TRAY_SHAPE = RoundedCornerShape(12.dp)
+private val TRAY_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)
 private val TRAY_MAX_WIDTH = 400.dp
 private val TRAY_LIST_MAX_HEIGHT = 320.dp
-private val TRAY_ELEVATION = 2.dp
-private val ROW_SHAPE = RoundedCornerShape(8.dp)
+private val ROW_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)
 private val ROW_BADGE_SIZE = 28.dp
 private const val BADGE_ICON_SCALE = 0.6f
 private val DOT_SIZE = 19.dp

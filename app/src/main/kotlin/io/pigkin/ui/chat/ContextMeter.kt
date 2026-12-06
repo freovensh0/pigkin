@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -60,13 +60,13 @@ import io.pigkin.ui.theme.pigkinColors
 import kotlin.math.roundToInt
 
 /**
- * The context window meter: a ring that fills as the context does, next to the send button.
- * A tap opens a popover with the percentage, a bar, the token counts and the session cost; the chat closes it
- * on any press (see [closeContextDetailsOnPress]), and so does back.
+ * The context window meter: the percentage used, as a dot-matrix display, next to the send button, or an empty
+ * ring while it isn't known. A tap opens a popover with the percentage, a bar, the token counts and the session
+ * cost; the chat closes it on any press (see [closeContextDetailsOnPress]), and so does back.
  */
 @Composable
 internal fun ContextMeter(usage: ContextUsage?, open: Boolean, onOpenChange: (Boolean) -> Unit) {
-  val percent = usage?.percent?.roundToInt()
+  val percent = usage?.percent?.roundToInt()?.coerceIn(0, MAX_PERCENT)
   // The chat closes the tooltip on the press that starts a tap on the meter, before the click lands;
   // that click must then leave it closed rather than open it again.
   var pressedWhileOpen by remember { mutableStateOf(false) }
@@ -77,10 +77,11 @@ internal fun ContextMeter(usage: ContextUsage?, open: Boolean, onOpenChange: (Bo
     } else {
       stringResource(R.string.context_window_a11y, percent)
     }
+  // The 48dp wrapper is the tap target; the display inside it keeps its own size.
   Box(
     modifier =
       Modifier
-        .size(30.dp)
+        .sizeIn(minWidth = PigkinTokens.minTouchTarget, minHeight = PigkinTokens.minTouchTarget)
         .clip(CircleShape)
         .pointerInput(Unit) {
           awaitEachGesture {
@@ -94,7 +95,7 @@ internal fun ContextMeter(usage: ContextUsage?, open: Boolean, onOpenChange: (Bo
         .semantics { contentDescription = description },
     contentAlignment = Alignment.Center,
   ) {
-    ContextRing(usage?.percent)
+    if (percent == null) ContextRing(null) else DotMatrixPercent(percent)
     if (open) {
       BackHandler { onOpenChange(false) }
       val gap = with(LocalDensity.current) { PigkinTokens.Spacing.s8.roundToPx() }
@@ -118,7 +119,34 @@ internal fun Modifier.closeContextDetailsOnPress(controller: ChatController): Mo
   }
 }
 
-/** A 23dp ring; the arc runs clockwise from twelve and turns amber at 70% and red past 90%. */
+/**
+ * The meter's display: [percent] as a dot-matrix numeral with its `%`, the one dot-grid moment in the chat.
+ * Digits and `%` are the only glyphs it needs. The fill follows [ringColor]'s state colours.
+ */
+@Composable
+private fun DotMatrixPercent(percent: Int) {
+  val colors = pigkinColors
+  val ink = ringColor(percent.toDouble(), colors)
+  val text = "$percent%"
+  val cells = text.length * GLYPH_COLS + (text.length - 1) * GLYPH_GAP
+  Canvas(modifier = Modifier.size(width = DOT_CELL * cells, height = DOT_CELL * GLYPH_ROWS)) {
+    val cell = DOT_CELL.toPx()
+    val radius = cell * DOT_RADIUS_FRACTION
+    text.forEachIndexed { index, char ->
+      val glyph = DOT_GLYPHS[char] ?: return@forEachIndexed
+      glyph.forEachIndexed { row, line ->
+        line.forEachIndexed { col, mark ->
+          if (mark == '#') {
+            val x = (index * (GLYPH_COLS + GLYPH_GAP) + col) * cell + cell / 2
+            drawCircle(ink, radius = radius, center = Offset(x, row * cell + cell / 2))
+          }
+        }
+      }
+    }
+  }
+}
+
+/** A 23dp ring for while the percentage isn't known; the arc turns amber at 70% and red past 90%. */
 @Composable
 private fun ContextRing(percent: Double?) {
   val colors = pigkinColors
@@ -149,16 +177,17 @@ private fun ringColor(percent: Double, colors: PigkinColors): Color = when {
   else -> colors.foregroundMuted
 }
 
-/** The popover: its title, the share of the window used over a bar in the ring's colour, then the details. */
+/** The popover: its title, the share of the window used over a bar in the meter's colour, then the details. */
 @Composable
 private fun ContextDetails(usage: ContextUsage?, percent: Int?) {
   val colors = pigkinColors
-  val shape = RoundedCornerShape(12.dp)
+  val shape = RoundedCornerShape(PigkinTokens.Radius.md)
   Column(
     modifier =
       Modifier
-        .shadow(2.dp, shape, ambientColor = SHADOW, spotColor = SHADOW)
-        .background(colors.surface2, shape)
+        .clip(shape)
+        .background(colors.surface1, shape)
+        .border(PigkinTokens.hairline, colors.border, shape)
         .padding(horizontal = PigkinTokens.Spacing.s16, vertical = 14.dp)
         .widthIn(min = 220.dp, max = 280.dp),
     verticalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s4),
@@ -214,8 +243,33 @@ private fun Detail(text: String) {
   )
 }
 
+private const val MAX_PERCENT = 100
+
 private val RING_SIZE = 23.dp
 private val RING_STROKE = 2.6.dp
+
+/** One dot-matrix cell; at seven rows the display is a little over 12dp tall, so it stays inside the toolbar. */
+private val DOT_CELL = 1.8.dp
+private const val DOT_RADIUS_FRACTION = 0.36f
+private const val GLYPH_COLS = 5
+private const val GLYPH_ROWS = 7
+private const val GLYPH_GAP = 1
+
+/** The 5x7 dot-grid faces for a percentage: the digits and `%`, `#` marking a lit dot. */
+private val DOT_GLYPHS: Map<Char, List<String>> =
+  mapOf(
+    '0' to listOf(".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."),
+    '1' to listOf("..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."),
+    '2' to listOf(".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"),
+    '3' to listOf(".###.", "#...#", "....#", "..##.", "....#", "#...#", ".###."),
+    '4' to listOf("...#.", "..##.", ".#.#.", "#..#.", "#####", "....#", "....#"),
+    '5' to listOf("#####", "#....", "####.", "....#", "....#", "#...#", ".###."),
+    '6' to listOf(".###.", "#....", "#....", "####.", "#...#", "#...#", ".###."),
+    '7' to listOf("#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."),
+    '8' to listOf(".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."),
+    '9' to listOf(".###.", "#...#", "#...#", ".####", "....#", "....#", ".###."),
+    '%' to listOf("##..#", "##.#.", "...#.", "..#..", ".#...", "#.#.#", "#..##"),
+  )
 private val BAR_HEIGHT = 8.dp
 private val DETAIL_SIZE = 14.sp
 private val DETAIL_LINE_HEIGHT = 19.5.sp
@@ -235,5 +289,3 @@ private class AboveAnchor(private val gap: Int) : PopupPositionProvider {
   }
 }
 
-/** Paseo's `shadow.md`: black at 20%. */
-private val SHADOW = Color.Black.copy(alpha = 0.2f)

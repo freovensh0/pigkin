@@ -3,6 +3,7 @@ package io.pigkin.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
@@ -43,7 +44,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.pigkin.R
 import io.pigkin.agent.AgentProcess
@@ -190,7 +190,7 @@ internal fun MainScreen(
   val sidePanelOpen = shownPanes.any { panels[it].targetValue != Panel.Chat }
   LaunchedEffect(sidePanelOpen) { onSidePanelOpen(sidePanelOpen) }
 
-  Box(modifier = Modifier.fillMaxSize()) {
+  Box(modifier = Modifier.fillMaxSize().background(pigkinColors.surface0)) {
     WorkspacePanes(
       actions = actions,
       splitAvailable = splitAvailable,
@@ -384,7 +384,7 @@ private fun WorkspacePanes(
   ChatsOnScreen(uncovered.mapNotNullTo(HashSet()) { (items[it] as? PaneItem.Chat)?.process })
   PaneRow(panels.swapped) {
     for (pane in shownPanes) {
-      if (pane == Pane.Secondary) VerticalDivider(thickness = 1.dp, color = pigkinColors.border)
+      if (pane == Pane.Secondary) VerticalDivider(thickness = PigkinTokens.hairline, color = pigkinColors.border)
       // Keyed, so each pane keeps its own state whichever panes show.
       key(pane) {
         val item = items[pane]

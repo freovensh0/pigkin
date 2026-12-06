@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -58,7 +59,7 @@ import io.pigkin.ui.theme.pigkinColors
 import java.util.Date
 import kotlinx.coroutines.delay
 
-private val PromptShape = RoundedCornerShape(8.dp)
+private val PromptShape = RoundedCornerShape(PigkinTokens.Radius.md)
 private val ImageMaxEdge = 160.dp
 private val PROMPT_LINE_HEIGHT = 21.sp
 
@@ -84,6 +85,7 @@ internal fun UserMessage(
       .fillMaxWidth()
       .clip(PromptShape)
       .background(colors.surface1)
+      .border(PigkinTokens.hairline, colors.border, PromptShape)
       .padding(start = 14.dp, top = PigkinTokens.Spacing.s4, end = PigkinTokens.Spacing.s4, bottom = 11.dp),
   ) {
     PromptHeader(item, task)
@@ -124,7 +126,7 @@ private fun PromptHeader(item: TimelineItem.User, task: Boolean) {
     if (task) {
       CapsLabel(stringResource(R.string.subagent_task), colors.extension, fontWeight = FontWeight.SemiBold)
     } else {
-      CapsLabel(stringResource(R.string.chat_you), colors.accent, fontWeight = FontWeight.SemiBold)
+      CapsLabel(stringResource(R.string.chat_you), colors.foregroundMuted, fontWeight = FontWeight.SemiBold)
     }
     Text(
       text = stringResource(R.string.separator_dot) + if (task) stringResource(R.string.subagent_task_from) else time,
@@ -132,6 +134,7 @@ private fun PromptHeader(item: TimelineItem.User, task: Boolean) {
       color = colors.foregroundMuted,
       fontSize = 12.sp,
       fontWeight = FontWeight.Medium,
+      style = LocalTextStyle.current.copy(fontFeatureSettings = PigkinFonts.TABULAR),
       maxLines = 1,
     )
     if (item.text.isNotEmpty()) {
@@ -161,7 +164,13 @@ internal fun ImageThumbnail(part: ImagePart) {
   val shape = RoundedCornerShape(PigkinTokens.Radius.md)
   val image = bitmap
   if (image == null) {
-    Box(modifier = Modifier.size(ImageMaxEdge).clip(shape).background(pigkinColors.surface2))
+    Box(
+      modifier = Modifier
+        .size(ImageMaxEdge)
+        .clip(shape)
+        .background(pigkinColors.surface2)
+        .border(PigkinTokens.hairline, pigkinColors.border, shape),
+    )
     return
   }
   val aspect = image.width.toFloat() / image.height.coerceAtLeast(1)
@@ -173,7 +182,7 @@ internal fun ImageThumbnail(part: ImagePart) {
   Image(
     bitmap = image,
     contentDescription = stringResource(R.string.chat_image),
-    modifier = Modifier.size(size).clip(shape),
+    modifier = Modifier.size(size).clip(shape).border(PigkinTokens.hairline, pigkinColors.border, shape),
     contentScale = ContentScale.Crop,
   )
 }
@@ -219,5 +228,10 @@ internal fun AssistantMessage(
 internal fun MessageTime(timestamp: Long) {
   val context = LocalContext.current
   val time = remember(timestamp, context) { DateFormat.getTimeFormat(context).format(Date(timestamp)) }
-  Text(text = time, color = pigkinColors.foregroundMuted, fontSize = PigkinTokens.FontSize.meta)
+  Text(
+    text = time,
+    color = pigkinColors.foregroundMuted,
+    fontSize = PigkinTokens.FontSize.meta,
+    style = LocalTextStyle.current.copy(fontFeatureSettings = PigkinFonts.TABULAR),
+  )
 }

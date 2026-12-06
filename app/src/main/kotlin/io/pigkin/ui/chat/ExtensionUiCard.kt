@@ -117,6 +117,7 @@ internal fun ExtensionUiCard(
         .fillMaxWidth()
         .clip(CARD_SHAPE)
         .background(colors.surface1)
+        .border(PigkinTokens.hairline, colors.border, CARD_SHAPE)
         .padding(
           start = PigkinTokens.Spacing.s12,
           top = PigkinTokens.Spacing.s12,
@@ -285,7 +286,7 @@ private fun CardHeader(request: ExtensionUiRequest, asker: SubagentAsker, number
         HeaderPill(
           text = named ?: stringResource(R.string.chat_dialog_from_subagents),
           color = colors.foreground,
-          background = colors.accentSoft,
+          background = colors.surface2,
           icon = R.drawable.ic_lucide_bot,
           description = named?.let { stringResource(R.string.chat_dialog_from_subagent, it) },
         )
@@ -324,7 +325,7 @@ private fun SecondsLeft(expiresAt: Long) {
   HeaderPill(
     text = stringResource(R.string.chat_dialog_seconds_left, seconds),
     color = colors.dotWarning,
-    background = colors.warningSoft,
+    background = colors.surface2,
   )
 }
 
@@ -392,7 +393,7 @@ private fun ChoiceCard(
   )
 }
 
-/** A radio row: the picked one is tinted cobalt, with a cobalt dot in its circle. */
+/** A radio row: the picked one sits on surface2, with a signal dot in its circle. */
 @Composable
 private fun ChoiceRow(label: String, picked: Boolean, onPick: () -> Unit) {
   val colors = pigkinColors
@@ -400,7 +401,7 @@ private fun ChoiceRow(label: String, picked: Boolean, onPick: () -> Unit) {
     modifier = Modifier
       .fillMaxWidth()
       .clip(ROW_SHAPE)
-      .background(if (picked) colors.accentSoft else Color.Transparent)
+      .background(if (picked) colors.surface2 else Color.Transparent)
       .selectable(selected = picked, role = Role.RadioButton, onClick = onPick)
       .heightIn(min = 40.dp)
       .padding(horizontal = 10.dp, vertical = PigkinTokens.Spacing.s8),
@@ -451,7 +452,7 @@ private fun TextCard(
           .then(if (multiline) Modifier.heightIn(min = 120.dp) else Modifier)
           .clip(FIELD_SHAPE)
           .background(colors.surface0)
-          .border(if (focused) 2.dp else 1.dp, if (focused) colors.accent else colors.border, FIELD_SHAPE)
+          .border(PigkinTokens.hairline, if (focused) colors.accent else colors.border, FIELD_SHAPE)
           .padding(PigkinTokens.Spacing.s12)
           .focusRequester(focusRequester),
         interactionSource = interaction,
@@ -509,9 +510,9 @@ private fun SubmitButtons(canSubmit: Boolean, onSubmit: () -> Unit, onDismiss: (
 
 private const val MILLIS_PER_SECOND = 1000L
 
-private val CARD_SHAPE = RoundedCornerShape(12.dp)
-private val ROW_SHAPE = RoundedCornerShape(12.dp)
-private val FIELD_SHAPE = RoundedCornerShape(8.dp)
+private val CARD_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)
+private val ROW_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)
+private val FIELD_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)
 
 /** The space between the header, the answers and the buttons. */
 private val CARD_GAP = 10.dp

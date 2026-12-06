@@ -2,6 +2,7 @@ package io.pigkin.ui.chat
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +44,7 @@ import io.pigkin.ui.components.CodeBox
 import io.pigkin.ui.components.CodeText
 import io.pigkin.ui.components.LucideIcon
 import io.pigkin.ui.components.SimmeringPot
+import io.pigkin.ui.components.glossButton
 import io.pigkin.ui.remote.RemoteConnectDialogs
 import io.pigkin.ui.remote.rememberRemoteConnector
 import io.pigkin.ui.theme.PigkinFonts
@@ -188,7 +190,7 @@ internal fun ExitBannerCard(item: TimelineItem.ExitBanner, onRestart: () -> Unit
     )
     if (expanded) {
       SelectionContainer {
-        CodeBox(background = pigkinColors.surface0, radius = 14.dp) { CodeText(item.stderr.trimEnd()) }
+        CodeBox(background = pigkinColors.surface0, radius = PigkinTokens.Radius.md) { CodeText(item.stderr.trimEnd()) }
       }
     }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -246,16 +248,22 @@ private fun BannerText(text: String) {
   Text(text = text, color = pigkinColors.foregroundMuted, fontSize = PigkinTokens.FontSize.meta, lineHeight = 19.5.sp)
 }
 
-/** A banner's button: a cobalt pill when [filled], otherwise cobalt text. */
+/** A banner's button: a signal gloss pill when [filled], otherwise a surface2 pill with a hairline edge. */
 @Composable
 private fun BannerAction(label: String, filled: Boolean, @DrawableRes icon: Int? = null, onClick: () -> Unit) {
   val colors = pigkinColors
-  val content = if (filled) colors.accentForeground else colors.accent
+  val content = if (filled) colors.buttonInkSignal else colors.foregroundMuted
   Row(
     modifier = Modifier
-      .heightIn(min = 36.dp)
+      .heightIn(min = PigkinTokens.minTouchTarget)
       .clip(CircleShape)
-      .then(if (filled) Modifier.background(colors.accent) else Modifier)
+      .then(
+        if (filled) {
+          Modifier.glossButton(CircleShape, colors.buttonSignalBase)
+        } else {
+          Modifier.background(colors.surface2, CircleShape).border(PigkinTokens.hairline, colors.border, CircleShape)
+        },
+      )
       .clickable(role = Role.Button, onClick = onClick)
       .padding(horizontal = PigkinTokens.Spacing.s12),
     verticalAlignment = Alignment.CenterVertically,
@@ -283,6 +291,7 @@ private fun BannerCard(
         .padding(vertical = PigkinTokens.Spacing.s6)
         .clip(BannerShape)
         .background(pigkinColors.surface1)
+        .border(PigkinTokens.hairline, pigkinColors.border, BannerShape)
         .padding(
           start = PigkinTokens.Spacing.s12,
           top = PigkinTokens.Spacing.s12,
@@ -295,4 +304,4 @@ private fun BannerCard(
   )
 }
 
-private val BannerShape = RoundedCornerShape(8.dp)
+private val BannerShape = RoundedCornerShape(PigkinTokens.Radius.md)

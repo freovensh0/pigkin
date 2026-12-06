@@ -3,6 +3,7 @@ package io.pigkin.ui.sidebar
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -63,6 +65,7 @@ internal fun MachineRow(
         .fillMaxWidth()
         .clip(MACHINE_SHAPE)
         .background(colors.surface2)
+        .border(PigkinTokens.hairline, colors.border, MACHINE_SHAPE)
         .clickable(role = Role.DropdownList) { open = true }
         .semantics { contentDescription = description }
         .heightIn(min = 44.dp)
@@ -85,11 +88,13 @@ internal fun MachineRow(
     }
     // The machines are rows on this screen, not an unbounded popup menu.
     if (open) {
+      val menuShape = RoundedCornerShape(PigkinTokens.Radius.md)
       Column(
         modifier = Modifier
           .fillMaxWidth()
-          .clip(RoundedCornerShape(PigkinTokens.Radius.xl))
-          .background(colors.surface1),
+          .clip(menuShape)
+          .background(colors.surface1)
+          .border(PigkinTokens.hairline, colors.border, menuShape),
       ) {
         MachineItems(
           host = host,
@@ -204,6 +209,8 @@ private fun MachineItem(
   Row(
     modifier = Modifier
       .fillMaxWidth()
+      .clip(RoundedCornerShape(PigkinTokens.Radius.md))
+      .background(if (selected) colors.surface2 else Color.Transparent)
       .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
       .heightIn(min = 56.dp)
       .padding(horizontal = PigkinTokens.Spacing.s16, vertical = PigkinTokens.Spacing.s8),
@@ -238,4 +245,4 @@ private fun MenuDetail(text: String) {
   )
 }
 
-private val MACHINE_SHAPE = RoundedCornerShape(8.dp)
+private val MACHINE_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)

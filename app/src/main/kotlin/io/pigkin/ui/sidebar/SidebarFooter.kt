@@ -1,6 +1,7 @@
 package io.pigkin.ui.sidebar
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -50,6 +51,7 @@ internal fun SidebarFooter(
       .padding(start = PigkinTokens.Spacing.s12, end = PigkinTokens.Spacing.s12, bottom = PigkinTokens.Spacing.s8)
       .clip(FOOTER_SHAPE)
       .background(pigkinColors.surface1)
+      .border(PigkinTokens.hairline, pigkinColors.border, FOOTER_SHAPE)
       .heightIn(min = 60.dp)
       .padding(start = PigkinTokens.Spacing.s4, end = 10.dp),
     verticalAlignment = Alignment.CenterVertically,
@@ -130,4 +132,4 @@ private fun HostStatus(onOpenOnboarding: () -> Unit, modifier: Modifier) {
   }
 }
 
-private val FOOTER_SHAPE = RoundedCornerShape(12.dp)
+private val FOOTER_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)

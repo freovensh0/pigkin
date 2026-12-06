@@ -4,6 +4,7 @@ import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -77,7 +78,7 @@ import org.json.JSONObject
 
 /**
  * A tool call's or thinking block's one-line row: the tool's icon, the bold title and a muted summary, in monospace for
- * a tool's arguments, then [trailing], such as a subagent's status. The icon is cobalt while the step runs, red once
+ * a tool's arguments, then [trailing], such as a subagent's status. The icon is signal-coloured while the step runs, red once
  * it failed, and muted once it's done. [onClickLabel] says what a tap does, for TalkBack; [description], when set, is
  * what TalkBack reads for the whole row in place of its texts.
  */
@@ -211,6 +212,7 @@ internal fun NoticeRow(kind: NoticeKind, modifier: Modifier = Modifier) {
         .heightIn(min = 27.dp)
         .clip(CircleShape)
         .background(colors.surface1)
+        .border(PigkinTokens.hairline, colors.border, CircleShape)
         .padding(horizontal = PigkinTokens.Spacing.s12, vertical = PigkinTokens.Spacing.s4),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(7.dp),

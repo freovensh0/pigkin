@@ -35,6 +35,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -285,10 +287,15 @@ private fun WorkspaceActions(path: String, onDismiss: () -> Unit, onOpenInSplit:
 
 @Composable
 private fun SidebarHeader(onClose: () -> Unit) {
+  val colors = pigkinColors
   Row(
     modifier = Modifier
       .fillMaxWidth()
       .heightIn(min = 64.dp)
+      .drawBehind {
+        val y = size.height - PigkinTokens.hairline.toPx() / 2f
+        drawLine(colors.border, Offset(0f, y), Offset(size.width, y), PigkinTokens.hairline.toPx())
+      }
       .padding(start = 20.dp, end = PigkinTokens.Spacing.s12),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(10.dp),

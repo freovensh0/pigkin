@@ -1,6 +1,7 @@
 package io.pigkin.ui.chat
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +33,7 @@ import io.pigkin.R
 import io.pigkin.agent.TimelineState
 import io.pigkin.ui.components.CapsLabel
 import io.pigkin.ui.components.LucideIcon
+import io.pigkin.ui.components.glossButton
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 
@@ -40,7 +42,7 @@ private const val STEERING_MAX_LINES = 6
 
 private const val DISABLED_ALPHA = 0.5f
 
-private val BOX_SHAPE = RoundedCornerShape(8.dp)
+private val BOX_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)
 private val BUTTON_HEIGHT = 30.dp
 private val LINE_SIZE = 14.sp
 private val LINE_HEIGHT = 19.5.sp
@@ -68,7 +70,7 @@ internal fun PendingSteeringBox(controller: ChatController, timeline: TimelineSt
 }
 
 /**
- * The messages Pi has queued but not taken yet, one per line as typed, under a cobalt "Steering" label, so the user
+ * The messages Pi has queued but not taken yet, one per line as typed, under a signal "Steering" label, so the user
  * sees what is about to steer the run; attachments show only as a count. [actions] end the label's line: the chat's
  * Edit takes them back into the composer and Send now stops the run and sends them at once, each as its own message;
  * a subagent's box has only Edit. A [compact] box leaves room for the keyboard or a dialog: one line with the first
@@ -90,6 +92,7 @@ internal fun SteeringBox(
           .fillMaxWidth()
           .clip(BOX_SHAPE)
           .background(colors.surface1)
+          .border(PigkinTokens.hairline, colors.border, BOX_SHAPE)
           .padding(
             start = PigkinTokens.Spacing.s12,
             top = PigkinTokens.Spacing.s4,
@@ -123,25 +126,38 @@ internal fun SteeringBox(
   }
 }
 
-/** A steering action: cobalt text, on a cobalt-tinted pill when [filled]. */
+/**
+ * A steering action: the [filled] one is a signal gloss pill, the other plain muted text. The wrapper takes the
+ * full touch target; the label inside keeps its size.
+ */
 @Composable
 internal fun SteerButton(label: String, enabled: Boolean, filled: Boolean, onClick: () -> Unit) {
   val colors = pigkinColors
-  Text(
-    text = label,
+  Box(
     modifier = Modifier
       .padding(start = PigkinTokens.Spacing.s4)
       .alpha(if (enabled) 1f else DISABLED_ALPHA)
-      .heightIn(min = BUTTON_HEIGHT)
+      .heightIn(min = PigkinTokens.minTouchTarget)
       .clip(CircleShape)
-      .background(if (filled) colors.accentSoft else Color.Transparent)
+      .then(
+        if (filled) {
+          Modifier.glossButton(CircleShape, colors.buttonSignalBase)
+        } else {
+          Modifier.background(Color.Transparent)
+        },
+      )
       .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
       .padding(horizontal = if (filled) PigkinTokens.Spacing.s12 else 10.dp, vertical = 7.dp),
-    color = colors.foreground,
-    fontSize = 12.sp,
-    fontWeight = FontWeight.Bold,
-    maxLines = 1,
-  )
+    contentAlignment = Alignment.Center,
+  ) {
+    Text(
+      text = label,
+      color = if (filled) colors.buttonInkSignal else colors.foregroundMuted,
+      fontSize = 12.sp,
+      fontWeight = FontWeight.Bold,
+      maxLines = 1,
+    )
+  }
 }
 
 /** The compact steering box's text: the first queued line, or the attachment count when there is no text, and "+N". */

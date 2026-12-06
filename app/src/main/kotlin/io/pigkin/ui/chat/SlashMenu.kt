@@ -28,8 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -157,8 +155,8 @@ internal class SlashMenu(private val controller: ChatController) {
 }
 
 /**
- * The menu above the composer: a raised card up to 220dp tall whose rows stack upwards from the best match, which is
- * tinted cobalt. [onRan] follows a picked built-in that ran.
+ * The menu above the composer: a flat card up to 220dp tall whose rows stack upwards from the best match, which
+ * sits on surface2. [onRan] follows a picked built-in that ran.
  */
 @Composable
 internal fun SlashCommandMenu(menu: SlashMenu, query: String, onRan: () -> Unit, modifier: Modifier = Modifier) {
@@ -168,9 +166,9 @@ internal fun SlashCommandMenu(menu: SlashMenu, query: String, onRan: () -> Unit,
   Box(
     modifier =
       modifier
-        .shadow(2.dp, MENU_SHAPE, ambientColor = SHADOW, spotColor = SHADOW)
         .clip(MENU_SHAPE)
         .background(colors.surface1)
+        .border(PigkinTokens.hairline, colors.border, MENU_SHAPE)
         .heightIn(max = 220.dp),
   ) {
     if (options.isEmpty()) {
@@ -204,7 +202,7 @@ private fun CommandRow(command: SlashCommand, highlighted: Boolean, onClick: () 
   val description = command.builtin?.let { stringResource(it.description) } ?: command.description
   MenuRow(
     onClick = onClick,
-    modifier = if (highlighted) Modifier.background(colors.accentSoft, ROW_SHAPE) else Modifier,
+    modifier = if (highlighted) Modifier.background(colors.surface2, ROW_SHAPE) else Modifier,
   ) {
     Text(
       text = "/${command.name}",
@@ -256,8 +254,5 @@ private fun MenuRow(onClick: (() -> Unit)?, modifier: Modifier = Modifier, conte
   }
 }
 
-private val MENU_SHAPE = RoundedCornerShape(8.dp)
-private val ROW_SHAPE = RoundedCornerShape(8.dp)
-
-/** Black at 20%, for a card floating over the chat. */
-private val SHADOW = Color.Black.copy(alpha = 0.2f)
+private val MENU_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)
+private val ROW_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)

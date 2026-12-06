@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -22,7 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.pigkin.R
 import io.pigkin.appGraph
+import io.pigkin.ui.components.CapsLabel
 import io.pigkin.ui.components.EvenRows
 import io.pigkin.ui.components.HeaderBar
 import io.pigkin.ui.components.HeaderButton
@@ -51,12 +53,13 @@ import io.pigkin.ui.components.LucideIcon
 import io.pigkin.ui.components.SearchField
 import io.pigkin.ui.components.SheetRow
 import io.pigkin.ui.components.SimmeringPot
+import io.pigkin.ui.components.glossButton
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 import org.json.JSONObject
 
-/** A thinking level's pill, and the space between pills. */
-private val LEVEL_SHAPE = RoundedCornerShape(12.dp)
+/** A thinking level's pill shape, and the space between pills. */
+private val LEVEL_SHAPE = CircleShape
 private val LEVEL_GAP = 6.dp
 
 /** How long a pick takes to fill its pill or show its check. */
@@ -135,8 +138,9 @@ internal fun ModelScreen(
 }
 
 /**
- * The reasoning-effort levels Pi offers for [model], as pills of one width with [current] filled in cobalt. As many
- * share a row as fit the widest name, so on a narrow screen or a large font they wrap instead of cutting it.
+ * The reasoning-effort levels Pi offers for [model], as pills of one width with [current] on the signal gloss;
+ * the rest are surface2 with a hairline edge. As many share a row as fit the widest name, so on a narrow screen
+ * or a large font they wrap instead of cutting it.
  */
 @Composable
 private fun ThinkingLevels(controller: ChatController, model: JSONObject?, current: String?, onPick: (String) -> Unit) {
@@ -159,16 +163,22 @@ private fun ThinkingLevels(controller: ChatController, model: JSONObject?, curre
   ) {
     shown.forEach { level ->
       val picked = level == current
-      val fill by animateColorAsState(if (picked) colors.accent else colors.surface0, tween(PICK_MILLIS))
+      val fill by animateColorAsState(if (picked) colors.buttonSignalBase else colors.surface2, tween(PICK_MILLIS))
       val textColor by animateColorAsState(
-        if (picked) colors.accentForeground else colors.foregroundMuted,
+        if (picked) colors.buttonInkSignal else colors.foregroundMuted,
         tween(PICK_MILLIS),
       )
       Box(
         modifier = Modifier
-          .heightIn(min = 36.dp)
+          .heightIn(min = PigkinTokens.minTouchTarget)
           .clip(LEVEL_SHAPE)
-          .background(fill)
+          .then(
+            if (picked) {
+              Modifier.glossButton(LEVEL_SHAPE, fill)
+            } else {
+              Modifier.background(fill, LEVEL_SHAPE).border(PigkinTokens.hairline, colors.border, LEVEL_SHAPE)
+            },
+          )
           .selectable(selected = picked, role = Role.RadioButton, onClick = { onPick(level) })
           .padding(horizontal = PigkinTokens.Spacing.s12, vertical = PigkinTokens.Spacing.s8),
         contentAlignment = Alignment.Center,
@@ -234,10 +244,10 @@ private fun matches(model: JSONObject, query: String): Boolean = query.isEmpty()
 /** A muted heading over a group of the sheet's rows: a provider's models, or the thinking levels. */
 @Composable
 private fun SectionLabel(text: String) {
-  Text(
+  CapsLabel(
     text = text,
-    modifier = Modifier.fillMaxWidth().padding(PigkinTokens.Spacing.s16, PigkinTokens.Spacing.s8),
     color = pigkinColors.foregroundMuted,
+    modifier = Modifier.fillMaxWidth().padding(PigkinTokens.Spacing.s16, PigkinTokens.Spacing.s8),
     fontSize = PigkinTokens.FontSize.sm,
   )
 }

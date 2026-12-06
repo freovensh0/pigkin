@@ -76,6 +76,7 @@ import io.pigkin.agent.ExtensionWidget
 import io.pigkin.ui.components.LucideIcon
 import io.pigkin.ui.components.PigkinSheet
 import io.pigkin.ui.components.RoundIconButton
+import io.pigkin.ui.components.glossButton
 import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
@@ -90,7 +91,7 @@ private val PANEL_MAX_HEIGHT = 180.dp
 /** The same while the keyboard is up or a dialog waits: four lines, so the field and the dialog keep their room. */
 private val PANEL_TIGHT_MAX_HEIGHT = 68.dp
 
-private val PANEL_SHAPE = RoundedCornerShape(8.dp)
+private val PANEL_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)
 private val PANEL_FONT_SIZE = 12.sp
 private val PANEL_LINE_HEIGHT = 17.sp
 private val EXPAND_SIZE = 26.dp
@@ -206,10 +207,10 @@ internal fun WidgetTabStrip(
     val rising = { key: String -> Animatable(if (risen.add(key)) 1f else 0f) }
     val state = rememberLazyListState()
     LazyRow(
+      // No height of its own: the tabs' 48dp wrappers set the strip's height, the pills inside keep theirs.
       modifier = Modifier
         .fillMaxWidth()
         .padding(vertical = PigkinTokens.Spacing.s6)
-        .height(TAB_HEIGHT)
         .clipToBounds()
         .fadeScrolledEdges(state, vertical = false),
       state = state,
@@ -257,40 +258,49 @@ private fun SubagentsTabChip(tab: SubagentsTab, modifier: Modifier) {
     running
   }
   val description = if (tab.waiting) stringResource(R.string.subagents_tab_waiting, active) else active
-  Row(
+  // The wrapper takes the full touch target; the pill inside keeps its height.
+  Box(
     modifier = modifier
-      .height(TAB_HEIGHT)
+      .heightIn(min = PigkinTokens.minTouchTarget)
       .clip(CircleShape)
-      .background(colors.surface2)
       .clickable(onClickLabel = stringResource(R.string.subagents_open_list), role = Role.Button, onClick = tab.onClick)
-      .clearAndSetSemantics { contentDescription = description }
-      .padding(horizontal = 10.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s6),
+      .clearAndSetSemantics { contentDescription = description },
+    contentAlignment = Alignment.Center,
   ) {
-    LucideIcon(
-      icon = R.drawable.ic_lucide_bot,
-      contentDescription = null,
-      size = PigkinTokens.IconSize.xs,
-      tint = colors.foregroundMuted,
-    )
-    Text(
-      text = stringResource(R.string.subagents_title),
-      color = colors.foregroundMuted,
-      fontSize = 12.sp,
-      fontWeight = FontWeight.SemiBold,
-      maxLines = 1,
-    )
-    if (tab.active > 0) {
+    Row(
+      modifier = Modifier
+        .height(TAB_HEIGHT)
+        .clip(CircleShape)
+        .background(colors.surface2)
+        .border(PigkinTokens.hairline, colors.border, CircleShape)
+        .padding(horizontal = 10.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s6),
+    ) {
+      LucideIcon(
+        icon = R.drawable.ic_lucide_bot,
+        contentDescription = null,
+        size = PigkinTokens.IconSize.xs,
+        tint = colors.foregroundMuted,
+      )
       Text(
-        text = count,
+        text = stringResource(R.string.subagents_title),
         color = colors.foregroundMuted,
         fontSize = 12.sp,
-        style = LocalTextStyle.current.copy(fontFeatureSettings = PigkinFonts.TABULAR),
+        fontWeight = FontWeight.SemiBold,
         maxLines = 1,
       )
+      if (tab.active > 0) {
+        Text(
+          text = count,
+          color = colors.foregroundMuted,
+          fontSize = 12.sp,
+          style = LocalTextStyle.current.copy(fontFeatureSettings = PigkinFonts.TABULAR),
+          maxLines = 1,
+        )
+      }
+      if (tab.waiting) Box(modifier = Modifier.size(7.dp).background(colors.dotWarning, CircleShape))
     }
-    if (tab.waiting) Box(modifier = Modifier.size(7.dp).background(colors.dotWarning, CircleShape))
   }
 }
 
@@ -299,7 +309,8 @@ private const val SUBAGENTS_TAB_KEY = "pigkin:subagents"
 
 /**
  * One tab: a pill with an icon for its edge, the label, and a chevron while it's open or a yellow dot when the widget
- * changed since the user last saw it. An open tab is tinted cobalt.
+ * changed since the user last saw it. An open tab carries the signal colour; a closed one is surface2 with a
+ * hairline edge. The wrapper takes the full touch target; the pill inside keeps its height.
  */
 @Composable
 private fun WidgetTab(
@@ -311,47 +322,60 @@ private fun WidgetTab(
   modifier: Modifier,
 ) {
   val colors = pigkinColors
-  val content = if (open) colors.accent else colors.foregroundMuted
+  val content = if (open) colors.buttonInkSignal else colors.foregroundMuted
   val description = if (changed) stringResource(R.string.chat_widget_changed, label) else label
   val action = stringResource(if (open) R.string.chat_widget_close else R.string.chat_widget_open)
-  Row(
+  Box(
     modifier = modifier
-      .height(TAB_HEIGHT)
+      .heightIn(min = PigkinTokens.minTouchTarget)
       .clip(CircleShape)
-      .background(if (open) colors.accentSoft else colors.surface2)
       .clickable(onClickLabel = action, role = Role.Tab, onClick = onClick)
       .semantics {
         contentDescription = description
         selected = open
-      }
-      .padding(horizontal = 10.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s6),
+      },
+    contentAlignment = Alignment.Center,
   ) {
-    LucideIcon(
-      icon = if (belowEditor) R.drawable.ic_lucide_panel_bottom else R.drawable.ic_lucide_panel_top,
-      contentDescription = null,
-      size = PigkinTokens.IconSize.xs,
-      tint = content,
-    )
-    Text(
-      text = label,
-      modifier = Modifier.widthIn(max = TAB_LABEL_MAX_WIDTH),
-      color = content,
-      fontSize = 12.sp,
-      fontWeight = FontWeight.SemiBold,
-      maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
-    )
-    when {
-      open -> LucideIcon(
-        icon = if (belowEditor) R.drawable.ic_lucide_chevron_up else R.drawable.ic_lucide_chevron_down,
+    Row(
+      modifier = Modifier
+        .height(TAB_HEIGHT)
+        .clip(CircleShape)
+        .then(
+          if (open) {
+            Modifier.glossButton(CircleShape, colors.buttonSignalBase)
+          } else {
+            Modifier.background(colors.surface2, CircleShape).border(PigkinTokens.hairline, colors.border, CircleShape)
+          },
+        )
+        .padding(horizontal = 10.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s6),
+    ) {
+      LucideIcon(
+        icon = if (belowEditor) R.drawable.ic_lucide_panel_bottom else R.drawable.ic_lucide_panel_top,
         contentDescription = null,
         size = PigkinTokens.IconSize.xs,
         tint = content,
       )
+      Text(
+        text = label,
+        modifier = Modifier.widthIn(max = TAB_LABEL_MAX_WIDTH),
+        color = content,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      when {
+        open -> LucideIcon(
+          icon = if (belowEditor) R.drawable.ic_lucide_chevron_up else R.drawable.ic_lucide_chevron_down,
+          contentDescription = null,
+          size = PigkinTokens.IconSize.xs,
+          tint = content,
+        )
 
-      changed -> Box(modifier = Modifier.size(7.dp).background(colors.dotWarning, CircleShape))
+        changed -> Box(modifier = Modifier.size(7.dp).background(colors.dotWarning, CircleShape))
+      }
     }
   }
 }
@@ -429,6 +453,7 @@ private fun WidgetPanel(item: KeyedWidget, belowEditor: Boolean, tight: Boolean,
       .padding(top = if (belowEditor) PigkinTokens.Spacing.s8 else PigkinTokens.Spacing.s2)
       .clip(PANEL_SHAPE)
       .background(colors.surface0)
+      .border(PigkinTokens.hairline, colors.border, PANEL_SHAPE)
       .padding(start = 11.dp, top = PigkinTokens.Spacing.s4, end = PigkinTokens.Spacing.s4),
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s4),
   ) {

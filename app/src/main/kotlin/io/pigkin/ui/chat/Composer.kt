@@ -87,7 +87,8 @@ private enum class PrimaryAction { Send, Stop, Idle, Sending }
 
 private const val MAX_PICKED_IMAGES = 6
 
-private val TRAY_SHAPE = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+private val TRAY_SHAPE =
+  RoundedCornerShape(topStart = PigkinTokens.Radius.md, topEnd = PigkinTokens.Radius.md)
 
 /** The toolbar's attach button and chips. */
 private val TOOL_SIZE = 30.dp
@@ -137,6 +138,7 @@ internal fun Composer(
         .fillMaxWidth()
         .clip(shape)
         .background(colors.surface1)
+        .border(PigkinTokens.hairline, colors.border, shape)
         .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
         .padding(start = 10.dp, end = 10.dp, bottom = PigkinTokens.Spacing.s4),
     contentAlignment = Alignment.TopCenter,
@@ -263,7 +265,7 @@ private fun AttachmentThumbnail(attachment: Attachment.Image, onRemove: () -> Un
 private fun FileChip(file: Attachment.File, onRemove: () -> Unit) {
   val colors = pigkinColors
   val context = LocalContext.current
-  val shape = RoundedCornerShape(8.dp)
+  val shape = RoundedCornerShape(PigkinTokens.Radius.md)
   Box {
     Row(
       modifier =
@@ -271,6 +273,7 @@ private fun FileChip(file: Attachment.File, onRemove: () -> Unit) {
           .height(46.dp)
           .widthIn(max = 200.dp)
           .background(colors.surface2, shape)
+          .border(PigkinTokens.hairline, colors.border, shape)
           .padding(horizontal = 10.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s8),
@@ -340,6 +343,8 @@ private fun ComposerField(controller: ChatController, acceptsImages: Boolean, on
   )
   val currentOnRan by rememberUpdatedState(onRan)
   val enterPicks = remember(controller) { controller.slash.enterPicks { currentOnRan() } }
+  var focused by remember { mutableStateOf(false) }
+  val fieldShape = RoundedCornerShape(PigkinTokens.Radius.md)
   BasicTextField(
     state = controller.draft,
     modifier = modifier
@@ -347,7 +352,10 @@ private fun ComposerField(controller: ChatController, acceptsImages: Boolean, on
       .padding(start = PigkinTokens.Spacing.s6, top = PigkinTokens.Spacing.s12, end = PigkinTokens.Spacing.s6)
       .atMostHalfTall()
       .heightIn(min = 30.dp)
-      .onFocusChanged { controller.composerFocused = it.isFocused }
+      .onFocusChanged {
+        focused = it.isFocused
+        controller.composerFocused = it.isFocused
+      }
       .onPreviewKeyEvent { controller.slash.onKey(it, onRan) }
       .contentReceiver { content -> receiveImages(controller, content, acceptsImages) },
     inputTransformation = enterPicks,
@@ -355,7 +363,15 @@ private fun ComposerField(controller: ChatController, acceptsImages: Boolean, on
     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
     cursorBrush = SolidColor(colors.accent),
     decorator = TextFieldDecorator { inner ->
-      Box(contentAlignment = Alignment.CenterStart) {
+      // The field's own well: opaque surface1 with a hairline edge, signal while focused.
+      Box(
+        modifier = Modifier
+          .clip(fieldShape)
+          .background(colors.surface1, fieldShape)
+          .border(PigkinTokens.hairline, if (focused) colors.accent else colors.border, fieldShape)
+          .padding(horizontal = PigkinTokens.Spacing.s8, vertical = PigkinTokens.Spacing.s6),
+        contentAlignment = Alignment.CenterStart,
+      ) {
         if (controller.draft.text.isEmpty()) {
           Text(text = stringResource(R.string.chat_placeholder), style = style.copy(color = colors.foregroundMuted))
         }
@@ -430,16 +446,16 @@ private fun AttachButton(controller: ChatController, model: JSONObject?) {
   }
 }
 
-/** Send on a cobalt disc, greyed out while it can't send, or Stop on an inverse one; a pot simmers while a command runs. */
+/** Send on the signal disc, greyed out while it can't send, or Stop on an inverse one; a pot simmers while a command runs. */
 @Composable
 private fun PrimaryButton(action: PrimaryAction, onSend: () -> Unit, onStop: () -> Unit) {
   val colors = pigkinColors
   when (action) {
     PrimaryAction.Sending -> Box(
-      modifier = Modifier.size(PRIMARY_SIZE).clip(CircleShape).background(colors.accent),
+      modifier = Modifier.size(PRIMARY_SIZE).clip(CircleShape).background(colors.buttonSignalBase),
       contentAlignment = Alignment.Center,
     ) {
-      SimmeringPot(tint = colors.accentForeground)
+      SimmeringPot(tint = colors.buttonInkSignal)
     }
 
     PrimaryAction.Send, PrimaryAction.Idle -> RoundIconButton(

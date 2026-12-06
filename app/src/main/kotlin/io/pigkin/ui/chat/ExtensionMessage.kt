@@ -3,6 +3,7 @@ package io.pigkin.ui.chat
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -62,11 +62,11 @@ private const val FOLD_SLACK_LINES = 3
 /** The notice's line height. */
 private val NOTICE_LINE_HEIGHT = 20.sp
 
-private val CardShape = RoundedCornerShape(8.dp)
+private val CardShape = RoundedCornerShape(PigkinTokens.Radius.md)
 
 /**
  * A message an extension posted, as Pi's terminal shows it: the extension's message type in plum over its content, on
- * a raised card. Long text folds behind Show more; images always show whole.
+ * a surface1 card with a hairline edge. Long text folds behind Show more; images always show whole.
  */
 @Composable
 internal fun ExtensionMessage(
@@ -80,6 +80,7 @@ internal fun ExtensionMessage(
       .fillMaxWidth()
       .padding(top = PigkinTokens.Spacing.s4)
       .background(colors.surface1, CardShape)
+      .border(PigkinTokens.hairline, colors.border, CardShape)
       .padding(start = PigkinTokens.Spacing.s12, top = 10.dp, end = PigkinTokens.Spacing.s12, bottom = 10.dp),
     verticalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s4),
   ) {
@@ -127,31 +128,29 @@ internal fun ExtensionMessage(
 }
 
 /**
- * A notice an extension showed with `ctx.ui.notify`: a card washed in its level's colour, its level word over the
- * text, so the colour isn't the only signal. Long notices fold like extension messages, and the text can be selected.
+ * A notice an extension showed with `ctx.ui.notify`: a flat card whose level shows as a coloured mark and word over
+ * the text, on surface1 with a hairline edge. Long notices fold like extension messages, and the text can be selected.
  */
 @Composable
 internal fun ExtensionNoticeCard(item: TimelineItem.ExtensionNotice, modifier: Modifier = Modifier) {
   val colors = pigkinColors
   val look = when (item.level) {
-    NoticeLevel.Info -> NoticeLook(R.drawable.ic_lucide_info, R.string.chat_notice_info, colors.info, colors.infoSoft)
+    NoticeLevel.Info -> NoticeLook(R.drawable.ic_lucide_info, R.string.chat_notice_info, colors.info)
 
     NoticeLevel.Warning -> NoticeLook(
       R.drawable.ic_lucide_triangle_alert,
       R.string.chat_notice_warning,
       colors.dotWarning,
-      colors.warningSoft,
     )
 
     NoticeLevel.Error ->
-      NoticeLook(R.drawable.ic_lucide_circle_x, R.string.chat_notice_error, colors.destructive, colors.dangerSoft)
+      NoticeLook(R.drawable.ic_lucide_circle_x, R.string.chat_notice_error, colors.destructive)
   }
-  // Opaque, so a folded notice's fade ends in the card's own colour.
-  val background = look.wash.compositeOver(colors.surface0)
   Row(
     modifier = modifier
       .fillMaxWidth()
-      .background(background, CardShape)
+      .background(colors.surface1, CardShape)
+      .border(PigkinTokens.hairline, colors.border, CardShape)
       .padding(horizontal = PigkinTokens.Spacing.s12, vertical = 10.dp),
     horizontalArrangement = Arrangement.spacedBy(11.dp),
   ) {
@@ -163,7 +162,7 @@ internal fun ExtensionNoticeCard(item: TimelineItem.ExtensionNotice, modifier: M
         FOLDED_LINES,
         FOLD_SLACK_LINES,
         NOTICE_LINE_HEIGHT,
-        fadeTo = background,
+        fadeTo = colors.surface1,
         expanded = expanded,
         onToggle = { expanded = !expanded },
       ) {
@@ -180,4 +179,4 @@ internal fun ExtensionNoticeCard(item: TimelineItem.ExtensionNotice, modifier: M
   }
 }
 
-private data class NoticeLook(@DrawableRes val icon: Int, @StringRes val level: Int, val tint: Color, val wash: Color)
+private data class NoticeLook(@DrawableRes val icon: Int, @StringRes val level: Int, val tint: Color)

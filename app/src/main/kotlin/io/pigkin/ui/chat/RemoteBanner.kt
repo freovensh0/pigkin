@@ -2,6 +2,7 @@ package io.pigkin.ui.chat
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -20,8 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -124,12 +123,12 @@ private fun BannerPill(shown: Shown, modifier: Modifier) {
   Row(
     modifier = modifier
       .widthIn(max = PigkinTokens.contentMaxWidth)
-      .shadow(BANNER_ELEVATION, BANNER_SHAPE)
       .clip(BANNER_SHAPE)
       // Opaque, so it covers the stream's text under it rather than showing it through.
-      .background(colors.warningSoft.compositeOver(colors.surface1))
+      .background(colors.surface1, BANNER_SHAPE)
+      .border(PigkinTokens.hairline, colors.border, BANNER_SHAPE)
       .semantics { liveRegion = LiveRegionMode.Polite }
-      .heightIn(min = 44.dp)
+      .heightIn(min = PigkinTokens.minTouchTarget)
       .padding(start = PigkinTokens.Spacing.s12, end = end),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -215,7 +214,8 @@ private fun BannerTextButton(label: String, onClick: () -> Unit) {
   Text(
     text = label,
     modifier = Modifier
-      .clip(RoundedCornerShape(4.dp))
+      .heightIn(min = PigkinTokens.minTouchTarget)
+      .clip(RoundedCornerShape(PigkinTokens.Radius.sm))
       .clickable(role = Role.Button, onClick = onClick)
       .padding(horizontal = 10.dp, vertical = 9.dp),
     color = pigkinColors.accent,
@@ -227,6 +227,5 @@ private fun BannerTextButton(label: String, onClick: () -> Unit) {
 /** How often an on-screen remote chat checks its host; with the check's own 5 s, a lost host shows within 15 s. */
 private val CHECK_INTERVAL = 10.seconds
 
-/** Rounded to a pill at one line's height, and still a rounded card when the reason wraps. */
-private val BANNER_SHAPE = RoundedCornerShape(12.dp)
-private val BANNER_ELEVATION = 2.dp
+/** The container radius: a pill-ish card at one line, still a card when the reason wraps. */
+private val BANNER_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)

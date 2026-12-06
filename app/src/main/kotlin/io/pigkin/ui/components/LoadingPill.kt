@@ -1,6 +1,7 @@
 package io.pigkin.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -20,6 +21,7 @@ internal fun LoadingPill(text: String, modifier: Modifier = Modifier) {
     modifier = modifier
       .clip(CircleShape)
       .background(pigkinColors.surface2)
+      .border(PigkinTokens.hairline, pigkinColors.border, CircleShape)
       .padding(horizontal = PigkinTokens.Spacing.s12, vertical = PigkinTokens.Spacing.s8),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s8),

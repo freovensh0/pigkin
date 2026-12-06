@@ -289,14 +289,14 @@ private fun TabList(
   // shown terminal closes, would land just above the view; going back to the top keeps it in sight.
   val shownKey = tabs.shownChat?.path ?: tabs.shown.tab?.key
   LaunchedEffect(shownKey) { listState.requestScrollToItem(0) }
-  val fadeTo = pigkinColors.surface1
+  val fadeTo = pigkinColors.surface0
   val chatRow: @Composable LazyItemScope.(SessionInfo) -> Unit = { session ->
     val elsewhere = session.path == tabs.shown.elsewhereChat
     SwipeAway(
       leaving = session.path in archiving.leaving,
       onSwiped = { archiving.archive(session) },
       onLeft = { archiving.onLeft(session) },
-      containerColor = pigkinColors.surface1,
+      containerColor = pigkinColors.surface0,
       modifier = Modifier.animateItem(),
     ) {
       val process = processes[ChatKey.session(session.path)]
@@ -370,7 +370,7 @@ private fun LazyListScope.tabRows(
       leaving = tab.key in closing.leaving,
       onSwiped = { closing.close(tab) },
       onLeft = { closing.onLeft(tab) },
-      containerColor = pigkinColors.surface1,
+      containerColor = pigkinColors.surface0,
       modifier = Modifier.animateItem(),
       mark = R.drawable.ic_lucide_x,
     ) {

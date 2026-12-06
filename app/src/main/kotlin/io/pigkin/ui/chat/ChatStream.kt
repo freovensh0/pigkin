@@ -439,14 +439,14 @@ private fun EmptyState(noModel: Boolean, onOpenProviders: () -> Unit, modifier: 
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s12),
   ) {
-    // The launcher icon's mark in the theme's accent, on a wash of it. A launcher shows the middle 72dp of the 108dp
+    // The launcher icon's mark in the theme's accent, on surface2. A launcher shows the middle 72dp of the 108dp
     // foreground, so draw it 1.5x larger and clip.
     val colors = pigkinColors
     Box(
       modifier = Modifier
         .size(EMPTY_STATE_ICON_SIZE)
         .clip(CircleShape)
-        .background(colors.accentSoft),
+        .background(colors.surface2),
       contentAlignment = Alignment.Center,
     ) {
       Image(
@@ -467,7 +467,7 @@ private fun EmptyState(noModel: Boolean, onOpenProviders: () -> Unit, modifier: 
   }
 }
 
-/** A 40dp disc on surface2, the size of the composer's send button, with a chevron down. */
+/** A disc on surface2 with a chevron down; [RoundIconButton] keeps it at the full touch target. */
 @Composable
 private fun ScrollToBottomButton(visible: Boolean, onClick: () -> Unit, modifier: Modifier) {
   AnimatedVisibility(visible = visible, modifier = modifier, enter = fadeIn(), exit = fadeOut()) {
@@ -475,7 +475,6 @@ private fun ScrollToBottomButton(visible: Boolean, onClick: () -> Unit, modifier
       icon = R.drawable.ic_lucide_chevron_down,
       contentDescription = stringResource(R.string.chat_scroll_to_bottom),
       onClick = onClick,
-      modifier = Modifier.size(40.dp),
       background = pigkinColors.surface2,
       iconSize = 20.dp,
     )

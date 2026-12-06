@@ -12,20 +12,20 @@ import io.pigkin.R
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 
-/** A selected row's filled accent check, or an empty ring while it isn't selected. */
+/** A selected row's filled signal check, or an empty ring while it isn't selected. */
 @Composable
 internal fun SelectionCircle(selected: Boolean) {
   val colors = pigkinColors
   if (selected) {
     Box(
-      modifier = Modifier.size(PigkinTokens.IconSize.lg).clip(CircleShape).background(colors.accent),
+      modifier = Modifier.size(PigkinTokens.IconSize.lg).clip(CircleShape).background(colors.buttonSignalBase),
       contentAlignment = Alignment.Center,
     ) {
       LucideIcon(
         icon = R.drawable.ic_lucide_check,
         contentDescription = null,
         size = PigkinTokens.IconSize.xs,
-        tint = colors.accentForeground,
+        tint = colors.buttonInkSignal,
       )
     }
   } else {

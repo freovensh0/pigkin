@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -41,16 +43,16 @@ import io.pigkin.ui.components.LucideIcon
 import io.pigkin.ui.components.RoundIconButton
 import io.pigkin.ui.components.SimmeringPot
 import io.pigkin.ui.components.StatusDot
-import io.pigkin.ui.theme.PigkinColors
+import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 import java.text.BreakIterator
 
 /**
- * A workspace's row: a letter tile in the workspace's colour (the simmering pot while Pi works in one of its chats),
+ * A workspace's row: a letter tile (the simmering pot while Pi works in one of its chats),
  * with a server badge for a remote workspace, its name over its host for a remote one and its [status], and its
- * actions and New chat. [names] names the folder [cwd], its host and its path. The row is outlined in cobalt while the
- * sidebar's pane shows one of its chats or tabs.
+ * actions and New chat. [names] names the folder [cwd], its host and its path. While the sidebar's pane shows one
+ * of its chats or tabs, the row sits on surface2 with a signal dot.
  * Tapping it shows the workspace.
  */
 @Composable
@@ -72,13 +74,7 @@ internal fun WorkspaceRow(
       .fillMaxWidth()
       .padding(vertical = 2.dp)
       .clip(ROW_SHAPE)
-      .then(
-        if (shown) {
-          Modifier.background(colors.surface1).border(1.5.dp, colors.accent.copy(alpha = SHOWN_BORDER_ALPHA), ROW_SHAPE)
-        } else {
-          Modifier
-        },
-      )
+      .then(if (shown) Modifier.background(colors.surface2, ROW_SHAPE) else Modifier)
       .clickable(onClickLabel = stringResource(R.string.shell_workspace_open, name), onClick = onOpen)
       .heightIn(min = 56.dp)
       .padding(
@@ -90,9 +86,12 @@ internal fun WorkspaceRow(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s12),
   ) {
+    // A signal dot while the pane shows this workspace, in a slot every row keeps so the tiles line up.
+    Box(modifier = Modifier.width(6.dp), contentAlignment = Alignment.Center) {
+      if (shown) StatusDot(colors.accent)
+    }
     WorkspaceTile(
       letter = remember(name) { tileLetter(name) },
-      tint = tileColor(cwd, colors),
       working = status.activity != WorkspaceActivity.Idle,
       remote = host != null,
     )
@@ -186,6 +185,7 @@ private fun StatusLine(status: WorkspaceStatus, folder: String?) {
         text = if (lead != null || folder != null) separator + tabs else tabs,
         color = colors.foregroundMuted,
         fontSize = SUBTITLE_SIZE,
+        style = LocalTextStyle.current.copy(fontFeatureSettings = PigkinFonts.TABULAR),
         maxLines = 1,
         softWrap = false,
       )
@@ -229,7 +229,7 @@ internal fun AddWorkspaceRow(onClick: () -> Unit, modifier: Modifier = Modifier)
         val stroke = 1.dp.toPx()
         val dash = 5.dp.toPx()
         drawRoundRect(
-          color = colors.surface3,
+          color = colors.borderAccent,
           topLeft = Offset(stroke / 2, stroke / 2),
           size = Size(size.width - stroke, size.height - stroke),
           cornerRadius = CornerRadius(ROW_RADIUS.toPx()),
@@ -258,24 +258,31 @@ internal fun AddWorkspaceRow(onClick: () -> Unit, modifier: Modifier = Modifier)
 }
 
 /**
- * The workspace's letter on a wash of its colour, or a simmering pot while Pi works there, with a server badge on its
+ * The workspace's letter on surface2, or a simmering pot while Pi works there, with a server badge on its
  * corner for a [remote] workspace; the name and path beside it say the same, so TalkBack skips it.
  */
 @Composable
-private fun WorkspaceTile(letter: String, tint: Color, working: Boolean, remote: Boolean) {
+private fun WorkspaceTile(letter: String, working: Boolean, remote: Boolean) {
   val colors = pigkinColors
   Box(modifier = Modifier.size(TILE_SIZE).clearAndSetSemantics {}) {
     Box(
       modifier = Modifier
         .size(TILE_SIZE)
         .clip(TILE_SHAPE)
-        .background(if (working) colors.accentSoft else tint.copy(alpha = TILE_WASH_ALPHA)),
+        .background(colors.surface2)
+        .border(PigkinTokens.hairline, colors.border, TILE_SHAPE),
       contentAlignment = Alignment.Center,
     ) {
       if (working) {
         SimmeringPot(size = PigkinTokens.IconSize.lg, tint = colors.accent)
       } else {
-        Text(text = letter, color = tint, fontSize = TILE_LETTER_SIZE, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+        Text(
+          text = letter,
+          color = colors.foreground,
+          fontSize = TILE_LETTER_SIZE,
+          fontWeight = FontWeight.ExtraBold,
+          maxLines = 1,
+        )
       }
     }
     if (remote) {
@@ -312,21 +319,13 @@ internal fun tileLetter(name: String): String {
   return trimmed.substring(0, end).uppercase()
 }
 
-/** A colour picked by the workspace's folder, so each workspace keeps its colour across launches. */
-private fun tileColor(cwd: String, colors: PigkinColors): Color {
-  val tints = listOf(colors.accent, colors.dotSuccess, colors.dotWarning, colors.extension, colors.info)
-  return tints[Math.floorMod(cwd.hashCode(), tints.size)]
-}
-
-private val ROW_RADIUS = 8.dp
+private val ROW_RADIUS = PigkinTokens.Radius.md
 private val ROW_SHAPE = RoundedCornerShape(ROW_RADIUS)
 private val TILE_SIZE = 36.dp
-private val TILE_SHAPE = RoundedCornerShape(12.dp)
+private val TILE_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)
 private val BUTTON_SIZE = 32.dp
 private val TILE_LETTER_SIZE = 16.sp
 private val SUBTITLE_SIZE = 12.sp
-private const val TILE_WASH_ALPHA = 0.14f
-private const val SHOWN_BORDER_ALPHA = 0.55f
 private val BADGE_OFFSET = 4.dp
 private val BADGE_RADIUS = 4.dp
 private val BADGE_PADDING = 1.dp

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -75,9 +76,13 @@ internal fun FoldedContent(
       },
       { Box(modifier = Modifier.background(Brush.verticalGradient(listOf(Color.Transparent, fadeTo)))) },
       {
+        // The toggle's node takes the full touch target; its text keeps its size at its top.
         Text(
           text = stringResource(if (expanded) R.string.chat_show_less else R.string.chat_show_more),
-          modifier = Modifier.clickable(onClick = onToggle).padding(top = PigkinTokens.Spacing.s8),
+          modifier = Modifier
+            .heightIn(min = PigkinTokens.minTouchTarget)
+            .clickable(onClick = onToggle)
+            .padding(top = PigkinTokens.Spacing.s8),
           color = colors.foreground,
           fontSize = PigkinTokens.FontSize.meta,
           fontWeight = FontWeight.Bold,
