@@ -149,6 +149,22 @@ func (g *gitFixture) commitAll(cwd, message string) string {
 	return strings.TrimSpace(g.git(cwd, "rev-parse", "HEAD"))
 }
 
+// fastImport writes input's commits in one go, for histories too long to commit one by one.
+func (g *gitFixture) fastImport(cwd, input string) {
+	g.t.Helper()
+	cmd := exec.Command("git", "fast-import", "--quiet")
+	cmd.Dir = cwd
+	cmd.Env = append(os.Environ(),
+		"GIT_AUTHOR_NAME=Test", "GIT_AUTHOR_EMAIL=test@example.com",
+		"GIT_COMMITTER_NAME=Test", "GIT_COMMITTER_EMAIL=test@example.com",
+	)
+	cmd.Stdin = strings.NewReader(input)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		g.t.Fatalf("git fast-import: %v\n%s", err, out)
+	}
+}
+
 func (g *gitFixture) write(relative, content, root string) {
 	g.t.Helper()
 	if root == "" {
@@ -679,7 +695,7 @@ func TestGitCommits(t *testing.T) {
 	firstTime := g.clock
 	second := g.commitAll(g.workspace, "second")
 	reply := g.commits(nil)
-	if reply["type"] != "pigkin_git_commits_result" || reply["baseRef"] != "main" || reply["total"].(float64) != 2 {
+	if reply["type"] != "pigkin_git_commits_result" || reply["baseRef"] != "main" || reply["total"].(float64) != 2 || reply["next"] != nil {
 		t.Fatalf("got %v", reply)
 	}
 	commits := reply["commits"].([]any)
@@ -699,9 +715,84 @@ func TestGitCommits(t *testing.T) {
 	if unchanged["unchanged"] != true || unchanged["fingerprint"] != fingerprint {
 		t.Fatalf("got %v", unchanged)
 	}
+	restarted := g.commits(host.Message{"before": "not-a-sha"})
+	if restarted["fingerprint"] != fingerprint || restarted["next"] != nil {
+		t.Fatalf("got %v", restarted)
+	}
 	g.git(g.workspace, "checkout", "-q", "--detach")
-	if reply := g.commits(nil); reply["baseRef"] != nil || reply["total"].(float64) != 0 {
+	if reply := g.commits(nil); reply["baseRef"] != nil || reply["total"].(float64) != 0 || reply["next"] != nil {
 		t.Fatalf("got %v", reply)
+	}
+}
+
+func TestGitCommitsPagesWithCursor(t *testing.T) {
+	g := newGit(t)
+	base := g.initRepo(map[string]string{"README.md": "hello\n"}, "")
+	// fast-import writes the 501 commits in one go.
+	var stream strings.Builder
+	for i := 1; i <= 501; i++ {
+		message := "commit " + strconv.Itoa(i)
+		stream.WriteString("commit refs/heads/feature\n")
+		stream.WriteString("committer Test <test@example.com> " + strconv.FormatInt(g.clock+int64(i), 10) + " +0000\n")
+		stream.WriteString("data " + strconv.Itoa(len(message)) + "\n" + message + "\n")
+		if i == 1 {
+			stream.WriteString("from " + base + "\n")
+		}
+		stream.WriteString("\n")
+	}
+	g.fastImport(g.workspace, stream.String())
+	g.git(g.workspace, "checkout", "-q", "feature")
+	reply := g.commits(nil)
+	if reply["baseRef"] != "main" || reply["total"].(float64) != 501 {
+		t.Fatalf("got %v", reply)
+	}
+	listed := reply["commits"].([]any)
+	if len(listed) != 500 {
+		t.Fatalf("got %d commits", len(listed))
+	}
+	first := listed[0].(map[string]any)
+	if first["subject"] != "commit 501" {
+		t.Fatalf("got %v", first)
+	}
+	last := listed[len(listed)-1].(map[string]any)
+	if last["subject"] != "commit 2" {
+		t.Fatalf("got %v", last)
+	}
+	cursor, ok := reply["next"].(string)
+	if !ok || cursor != last["sha"] {
+		t.Fatalf("got next %v, want %v", reply["next"], last["sha"])
+	}
+
+	older := g.commits(host.Message{"before": cursor})
+	if older["baseRef"] != "main" || older["total"].(float64) != 501 || older["next"] != nil {
+		t.Fatalf("got %v", older)
+	}
+	olderListed := older["commits"].([]any)
+	if len(olderListed) != 1 {
+		t.Fatalf("got %v", olderListed)
+	}
+	if got := olderListed[0].(map[string]any); got["subject"] != "commit 1" || got["sha"] == cursor {
+		t.Fatalf("got %v", got)
+	}
+	if older["fingerprint"] == reply["fingerprint"] {
+		t.Fatalf("fingerprint did not change: %v", older)
+	}
+	if restarted := g.commits(host.Message{"before": "not-a-sha"}); restarted["fingerprint"] != reply["fingerprint"] {
+		t.Fatalf("got %v", restarted)
+	}
+}
+
+func TestGitCommitsRestartsWhenTheCursorLeftTheRange(t *testing.T) {
+	g := newGit(t)
+	g.initRepo(map[string]string{"README.md": "hello\n"}, "")
+	g.git(g.workspace, "checkout", "-q", "-b", "feature")
+	g.commitAll(g.workspace, "feature work")
+	other := filepath.Join(filepath.Dir(g.workspace), "other")
+	foreign := g.initRepo(map[string]string{"README.md": "hello\n"}, other)
+	first := g.commits(nil)
+	restarted := g.commits(host.Message{"before": foreign})
+	if restarted["fingerprint"] != first["fingerprint"] {
+		t.Fatalf("got %v, want page 1 %v", restarted, first)
 	}
 }
 

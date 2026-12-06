@@ -178,7 +178,7 @@ func git(ctx *Context) (host.Message, error) {
 			}
 			go func() {
 				defer wg.Done()
-				result := commits(base, ctx.Env, root, message["known"])
+				result := commits(base, ctx.Env, root, message["known"], message["before"])
 				if result != nil {
 					reply("pigkin_git_commits_result", id, result)
 				}
@@ -1384,7 +1384,7 @@ func changes(base context.Context, env host.Env, root, mode string, ignoreWhites
 	return fingerprinted(body, known)
 }
 
-func commits(base context.Context, env host.Env, root string, known any) host.Message {
+func commits(base context.Context, env host.Env, root string, known any, before any) host.Message {
 	r, failure, err := guarded(base, env, root)
 	if failure != nil {
 		return failure
@@ -1417,12 +1417,35 @@ func commits(base context.Context, env host.Env, root string, known any) host.Me
 		}
 	}
 	if comparison == "" {
-		return fingerprinted(host.Message{"baseRef": nil, "total": 0, "commits": []host.Message{}}, known)
+		return fingerprinted(host.Message{"baseRef": nil, "total": 0, "commits": []host.Message{}, "next": nil}, known)
+	}
+	cursor := ""
+	if value, ok := before.(string); ok && shaPattern.MatchString(value) {
+		cursor = value
+	}
+	// A force-push or a change of base can leave the cursor outside the range; start again rather than show a gap.
+	if cursor != "" {
+		check, checkErr := run(r, []string{"merge-base", "--is-ancestor", cursor, "HEAD"}, runOptions{anyExit: true})
+		if errors.Is(checkErr, errAbort) {
+			return nil
+		}
+		if checkErr != nil || check.exitCode != 0 {
+			cursor = ""
+		}
 	}
 	rangeRef := comparison + "..HEAD"
-	log, logErr := run(r, []string{"log", "--no-color", "--no-show-signature", "-z", "--max-count=" + strconv.Itoa(commitsLimit), "--format=%H%x00%at%x00%s", rangeRef, "--"}, runOptions{})
-	count, countErr := run(r, []string{"rev-list", "--count", rangeRef, "--"}, runOptions{})
-	for _, e := range []error{logErr, countErr} {
+	if cursor != "" {
+		rangeRef = comparison + ".." + cursor
+	}
+	logArgs := []string{"log", "--no-color", "--no-show-signature", "--topo-order", "-z", "--max-count=" + strconv.Itoa(commitsLimit), "--format=%H%x00%at%x00%s", rangeRef}
+	if cursor != "" {
+		logArgs = append(logArgs, "--skip=1")
+	}
+	logArgs = append(logArgs, "--")
+	log, logErr := run(r, logArgs, runOptions{})
+	totalRun, totalErr := run(r, []string{"rev-list", "--count", comparison + "..HEAD", "--"}, runOptions{})
+	pageRun, pageErr := run(r, []string{"rev-list", "--count", rangeRef, "--"}, runOptions{})
+	for _, e := range []error{logErr, totalErr, pageErr} {
 		if errors.Is(e, errAbort) {
 			return nil
 		}
@@ -1436,8 +1459,17 @@ func commits(base context.Context, env host.Env, root string, known any) host.Me
 		when, _ := strconv.ParseInt(fields[i+1], 10, 64)
 		list = append(list, host.Message{"sha": fields[i], "subject": fields[i+2], "authorTime": when})
 	}
-	total, _ := strconv.Atoi(strings.TrimSpace(string(count.stdout)))
-	return fingerprinted(host.Message{"baseRef": comparison, "total": total, "commits": list}, known)
+	total, _ := strconv.Atoi(strings.TrimSpace(string(totalRun.stdout)))
+	pageCount, _ := strconv.Atoi(strings.TrimSpace(string(pageRun.stdout)))
+	remaining := pageCount
+	if cursor != "" {
+		remaining = max(0, pageCount-1)
+	}
+	var next any
+	if len(list) > 0 && remaining > len(list) {
+		next = list[len(list)-1]["sha"]
+	}
+	return fingerprinted(host.Message{"baseRef": comparison, "total": total, "commits": list, "next": next}, known)
 }
 
 func commitDiff(base context.Context, env host.Env, root, sha string, ignoreWhitespace bool) host.Message {
