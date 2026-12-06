@@ -95,7 +95,6 @@ fun PigkinSheet(
     containerColor = pigkinColors.surface1,
     contentColor = pigkinColors.foreground,
     tonalElevation = 0.dp,
-    shadowElevation = 0.dp,
     dragHandle = {
       BottomSheetDefaults.DragHandle(
         width = 40.dp,
