@@ -135,7 +135,7 @@ private fun LoadedFile(file: FileTab, content: FileContent, modifier: Modifier) 
   val lines = (content as? FileContent.Text)?.let { rememberSourceLines(it.text, file.name) }
   val previewable = content is FileContent.Text && isMarkdownFile(file.name) && content.size <= PREVIEW_LIMIT
   FileBar(
-    size = content.size,
+    fileSize = content.size,
     lineCount = lines?.size,
     showsPreview = file.showsPreview.takeIf { previewable },
     onShowPreview = { file.showsPreview = it },
