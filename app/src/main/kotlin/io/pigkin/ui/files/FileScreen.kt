@@ -160,7 +160,7 @@ private fun LoadedFile(file: FileTab, content: FileContent, modifier: Modifier) 
  * switch at its end, [showsPreview] saying which is selected.
  */
 @Composable
-private fun FileBar(size: Long, lineCount: Int?, showsPreview: Boolean?, onShowPreview: (Boolean) -> Unit) {
+private fun FileBar(fileSize: Long, lineCount: Int?, showsPreview: Boolean?, onShowPreview: (Boolean) -> Unit) {
   val colors = pigkinColors
   val context = LocalContext.current
   Row(
@@ -176,7 +176,7 @@ private fun FileBar(size: Long, lineCount: Int?, showsPreview: Boolean?, onShowP
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s12),
   ) {
     Text(
-      Formatter.formatShortFileSize(context, size),
+      Formatter.formatShortFileSize(context, fileSize),
       color = colors.foregroundMuted,
       fontFamily = PigkinFonts.mono,
       fontSize = PigkinTokens.FontSize.sm,
