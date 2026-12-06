@@ -42,11 +42,11 @@ if [ ! -x "$node_bin" ]; then
 fi
 
 if [ ! -f "$cli" ]; then
-  printf 'Pigkin agenti kurulu degil: %s\n' "$cli" >&2
+  printf 'The Pigkin agent is not installed: %s\n' "$cli" >&2
   exit 1
 fi
 if [ -z "$node_bin" ]; then
-  printf 'Node.js bulunamadi.\n' >&2
+  printf 'Node.js not found.\n' >&2
   exit 1
 fi
 
@@ -55,7 +55,7 @@ case "$command" in
   install|add)
     shift
     if [ "$#" -eq 0 ]; then
-      printf 'Kullanim: pigkin install <kaynak>\n' >&2
+      printf 'Usage: pigkin install <source>\n' >&2
       exit 2
     fi
     PI_CODING_AGENT_DIR="$config" "$node_bin" "$cli" install "$@"
@@ -63,7 +63,7 @@ case "$command" in
   uninstall|remove|rm)
     shift
     if [ "$#" -eq 0 ]; then
-      printf 'Kullanim: pigkin uninstall <kaynak>\n' >&2
+      printf 'Usage: pigkin uninstall <source>\n' >&2
       exit 2
     fi
     PI_CODING_AGENT_DIR="$config" "$node_bin" "$cli" remove "$@"
@@ -83,7 +83,7 @@ case "$command" in
     usage
     ;;
   *)
-    printf 'Bilinmeyen komut: %s\n\n' "$command" >&2
+    printf 'Unknown command: %s\n\n' "$command" >&2
     usage >&2
     exit 2
     ;;
