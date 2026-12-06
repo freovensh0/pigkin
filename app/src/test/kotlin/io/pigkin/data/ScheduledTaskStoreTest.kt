@@ -41,19 +41,53 @@ class ScheduledTaskStoreTest {
   }
 
   @Test
-  fun monthEndClampsToTheShortMonth() {
+  fun monthEndSkipsTheShortMonth() {
     val due = at(2025, Calendar.JANUARY, 31)
     val now = at(2025, Calendar.FEBRUARY, 1)
 
-    assertEquals(at(2025, Calendar.FEBRUARY, 28), nextDueAtMillis(due, ScheduledTaskRecurrence.MONTHLY, now))
+    assertEquals(at(2025, Calendar.MARCH, 31), nextDueAtMillis(due, ScheduledTaskRecurrence.MONTHLY, now))
   }
 
   @Test
-  fun monthEndClampsToALeapDay() {
+  fun monthEndSkipsTheLeapDay() {
     val due = at(2024, Calendar.JANUARY, 31)
     val now = at(2024, Calendar.FEBRUARY, 1)
 
-    assertEquals(at(2024, Calendar.FEBRUARY, 29), nextDueAtMillis(due, ScheduledTaskRecurrence.MONTHLY, now))
+    assertEquals(at(2024, Calendar.MARCH, 31), nextDueAtMillis(due, ScheduledTaskRecurrence.MONTHLY, now))
+  }
+
+  @Test
+  fun aMonthEndTaskKeepsItsDayAcrossShortMonths() {
+    val january = at(2025, Calendar.JANUARY, 31)
+    val march = at(2025, Calendar.MARCH, 31)
+    val may = at(2025, Calendar.MAY, 31)
+    val july = at(2025, Calendar.JULY, 31)
+
+    assertEquals(
+      march,
+      nextDueAtMillis(january, ScheduledTaskRecurrence.MONTHLY, at(2025, Calendar.FEBRUARY, 1)),
+    )
+    assertEquals(may, nextDueAtMillis(march, ScheduledTaskRecurrence.MONTHLY, at(2025, Calendar.APRIL, 1)))
+    assertEquals(july, nextDueAtMillis(may, ScheduledTaskRecurrence.MONTHLY, at(2025, Calendar.JUNE, 1)))
+  }
+
+  @Test
+  fun aLongMissedMonthlyRunResumesAtTheNextMatchingMonth() {
+    val due = at(2020, Calendar.JANUARY, 31)
+    val now = at(2025, Calendar.MARCH, 1)
+
+    assertEquals(at(2025, Calendar.MARCH, 31), nextDueAtMillis(due, ScheduledTaskRecurrence.MONTHLY, now))
+  }
+
+  @Test
+  fun monthlyWithDaysSkipsMonthsWithoutTheDay() {
+    val due = at(2025, Calendar.JANUARY, 31)
+    val now = at(2025, Calendar.FEBRUARY, 1)
+
+    assertEquals(
+      at(2025, Calendar.MARCH, 31),
+      nextDueAtMillis(due, ScheduledTaskRecurrence.MONTHLY, now, listOf(31)),
+    )
   }
 
   @Test

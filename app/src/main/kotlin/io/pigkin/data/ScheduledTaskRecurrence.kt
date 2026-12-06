@@ -7,7 +7,9 @@ internal enum class ScheduledTaskRecurrence { ONCE, DAILY, WEEKLY, MONTHLY }
 /**
  * The next occurrence after [now] in local time; null for a task that runs once. Slots already past are skipped, so a
  * task missed while Pigkin was closed fires at its next future slot, not once per miss. [days] selects weekdays (1..7)
- * for WEEKLY or days of month (1..31) for MONTHLY; when empty, the day in [dueAt] is used. Invalid days are skipped.
+ * for WEEKLY or days of month (1..31) for MONTHLY; when empty, the day in [dueAt] is used. MONTHLY with an empty
+ * [days] reuses the day of month in [dueAt] and skips months that lack it, matching [nextMonthDay] (and therefore
+ * the UI path, where `defaultDaysFor` always supplies `days`). Invalid days are skipped.
  */
 internal fun nextDueAtMillis(
   dueAt: Long,
@@ -15,24 +17,23 @@ internal fun nextDueAtMillis(
   now: Long,
   days: List<Int> = emptyList(),
 ): Long? {
-  if (recurrence == ScheduledTaskRecurrence.ONCE) return null
   val selected = days.filter {
     if (recurrence == ScheduledTaskRecurrence.WEEKLY) it in 1..7 else it in 1..31
   }.toSet()
-  return when {
-    recurrence == ScheduledTaskRecurrence.DAILY || selected.isEmpty() -> steppedDueAt(dueAt, recurrence, now)
-    recurrence == ScheduledTaskRecurrence.WEEKLY -> nextWeekday(now, dueAt, selected)
-    else -> nextMonthDay(now, dueAt, selected)
+  return when (recurrence) {
+    ScheduledTaskRecurrence.ONCE -> null
+    ScheduledTaskRecurrence.DAILY -> steppedDueAt(dueAt, Calendar.DATE, 1, now)
+    ScheduledTaskRecurrence.WEEKLY ->
+      if (selected.isEmpty()) steppedDueAt(dueAt, Calendar.DATE, 7, now)
+      else nextWeekday(now, dueAt, selected)
+    ScheduledTaskRecurrence.MONTHLY -> nextMonthDay(now, dueAt, selected.ifEmpty { setOf(dayOfMonth(dueAt)) })
   }
 }
 
-private fun steppedDueAt(dueAt: Long, recurrence: ScheduledTaskRecurrence, now: Long): Long {
-  val (field, amount) = when (recurrence) {
-    ScheduledTaskRecurrence.DAILY -> Calendar.DATE to 1
-    ScheduledTaskRecurrence.WEEKLY -> Calendar.DATE to 7
-    ScheduledTaskRecurrence.MONTHLY -> Calendar.MONTH to 1
-    ScheduledTaskRecurrence.ONCE -> return dueAt
-  }
+private fun dayOfMonth(dueAt: Long): Int =
+  Calendar.getInstance().apply { timeInMillis = dueAt }.get(Calendar.DAY_OF_MONTH)
+
+private fun steppedDueAt(dueAt: Long, field: Int, amount: Int, now: Long): Long {
   val calendar = Calendar.getInstance().apply { timeInMillis = dueAt }
   var next = dueAt
   repeat(MAX_RELAPSED_STEPS) {
