@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"sort"
+	"strings"
 	"testing"
 
 	"github.com/freovensh0/pigkin/backend/internal/host"
@@ -283,6 +284,27 @@ func TestProviderModelsOpGroqStyleBaseURL(t *testing.T) {
 		if len(models) != 1 || models[0]["id"] != "llama-3.3-70b-versatile" {
 			t.Fatalf("base %s: models = %v", base, models)
 		}
+	}
+}
+
+func TestProviderModelsOpRejectsAnOversizeBody(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"object":"list","data":[`)
+		fmt.Fprint(w, strings.Repeat("x", 3<<20))
+		fmt.Fprint(w, `]}`)
+	}))
+	defer server.Close()
+	env := testEnv(t)
+	result := runOp(t, env, "provider_models", host.Message{
+		"baseUrl": server.URL + "/v1", "apiKey": "dummy-key", "api": "openai-completions",
+	})
+	if opCode(result) != "bad_response" {
+		t.Fatalf("oversize body = %v", result)
+	}
+	i18n, _ := result["i18n"].(*host.Text)
+	if i18n == nil || i18n.Key != "provider_too_large" {
+		t.Fatalf("oversize body i18n = %+v", i18n)
 	}
 }
 

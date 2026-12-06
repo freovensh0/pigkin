@@ -108,7 +108,7 @@ internal class ModelDownloader(
 
           else -> throw DownloadException(DownloadFailure.Http(it.status))
         }
-        offset = receive(it.body, part, offset, digest, onProgress)
+        offset = receive(it.body, part, offset, artifact.sizeBytes, digest, onProgress)
       }
     }
     if (offset != artifact.sizeBytes) throw DownloadException(DownloadFailure.Network)
@@ -144,6 +144,7 @@ internal class ModelDownloader(
     body: InputStream,
     part: File,
     offset: Long,
+    limit: Long,
     digest: MessageDigest,
     onProgress: (Long) -> Unit,
   ): Long {
@@ -156,6 +157,10 @@ internal class ModelDownloader(
           coroutineContext.ensureActive()
           val read = body.read(buffer)
           if (read < 0) break
+          if (written + read > limit) {
+            part.delete()
+            throw DownloadException(DownloadFailure.Corrupt)
+          }
           output.write(buffer, 0, read)
           digest.update(buffer, 0, read)
           written += read

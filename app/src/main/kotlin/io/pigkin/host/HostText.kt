@@ -133,6 +133,7 @@ private val templates: Map<String, Template> = mapOf(
   "provider_http_status_said" to Template.Text(R.string.host_provider_http_status_said, listOf("status", "message")),
   "provider_web_page" to Template.Text(R.string.host_provider_web_page, listOf("url")),
   "provider_not_json" to Template.Text(R.string.host_provider_not_json, listOf("body")),
+  "provider_too_large" to Template.Text(R.string.host_provider_too_large),
   "provider_no_data_list" to Template.Text(R.string.host_provider_no_data_list),
   "subscription_no_key" to Template.Text(R.string.host_subscription_no_key),
 

@@ -5,6 +5,7 @@ import type { ModeContext } from "./mode.js";
 import type { ModelDef } from "./model-def.js";
 
 const TIMEOUT_MS = 15_000;
+const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const BODY_PREVIEW = 300;
 /** Error pages and wrong base URLs answer with HTML, which says nothing useful as text. */
 const HTML_BODY = /^\s*<(!doctype|html|head|body)/i;
@@ -36,8 +37,9 @@ export async function fetchModelList(ctx: ModeContext, baseUrl: string, url: str
       headers: { Authorization: `Bearer ${apiKey}` },
       signal: AbortSignal.any([ctx.signal, AbortSignal.timeout(TIMEOUT_MS)]),
     });
-    body = await response.text();
+    body = await readBoundedBody(response);
   } catch (error) {
+    if (error instanceof HostError) throw error;
     if (error instanceof DOMException && error.name === "TimeoutError") {
       throw new HostError("timeout", `No response from ${baseUrl} within 15 s`);
     }
@@ -86,6 +88,35 @@ export async function fetchModelList(ctx: ModeContext, baseUrl: string, url: str
     }
   }
   return detected;
+}
+
+async function readBoundedBody(response: Response): Promise<string> {
+  const reader = response.body?.getReader();
+  if (reader === undefined) return "";
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value === undefined) continue;
+      total += value.byteLength;
+      if (total > MAX_BODY_BYTES) {
+        await reader.cancel();
+        throw new HostError("bad_response", "The server's /models response is too large", { key: "provider_too_large" });
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const combined = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(combined);
 }
 
 function httpErrorCode(status: number): string {

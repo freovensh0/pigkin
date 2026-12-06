@@ -93,6 +93,13 @@ describe("provider_models and model_defaults", () => {
 
   beforeAll(async () => {
     server = createServer((request, response) => {
+      if (request.url === "/oversize/models") {
+        response.writeHead(200, { "content-type": "application/json" });
+        response.write('{"object":"list","data":[');
+        for (let i = 0; i < 40; i += 1) response.write("x".repeat(64 * 1024));
+        response.end("]}");
+        return;
+      }
       if (request.url === "/reset/models") {
         // Headers and the start of a body, then the connection drops.
         response.writeHead(200, { "content-type": "application/json" });
@@ -221,6 +228,11 @@ describe("provider_models and model_defaults", () => {
     const result = await runOp("provider_models", dirs, { baseUrl: `${origin}/page`, apiKey: "k", api: "openai-responses" });
     const url = `${origin}/page/models`;
     expect(result).toMatchObject({ ok: false, code: "bad_response", error: `${url} returned a web page, not JSON`, i18n: { key: "provider_web_page", args: { url } } });
+  });
+
+  it("rejects a /models response that is too large to read", async () => {
+    expect(await runOp("provider_models", dirs, { baseUrl: `${origin}/oversize`, apiKey: "k", api: "openai-completions" }))
+      .toMatchObject({ ok: false, code: "bad_response", i18n: { key: "provider_too_large" } });
   });
 
   it("reads an OpenAI list with null data as no models", async () => {

@@ -19,6 +19,7 @@ import com.google.ai.edge.litertlm.tool
 import io.pigkin.localmodel.http.HttpRequest
 import io.pigkin.localmodel.http.HttpResponse
 import java.io.IOException
+import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -49,11 +50,14 @@ internal class ChatServer(
   private var transcript: Transcript? = null
 
   fun handle(request: HttpRequest, response: HttpResponse) {
+    // /health stays unauthenticated on purpose: it reveals only {"status":"ok"}, the listener is loopback-bound, and
+    // llama.cpp's own /health is unauthenticated too (the app's probe sends the bearer anyway, LlamaEngine.kt:78-86).
+    // Requiring a key would break a keyless liveness probe for no data gain.
     if (request.method == "GET" && request.path == "/health") {
       response.respondJson(STATUS_OK, """{"status":"ok"}""")
       return
     }
-    if (request.bearer != apiKey) {
+    if (!bearerMatches(request.bearer, apiKey)) {
       response.error(STATUS_UNAUTHORIZED, "Invalid API key", "authentication_error")
       return
     }
@@ -300,3 +304,7 @@ internal class ChatServer(
     const val CANCEL_TIMEOUT_MILLIS = 30_000L
   }
 }
+
+/** Whether [bearer] is [apiKey], compared in constant time so a guess learns nothing from how long it takes. */
+internal fun bearerMatches(bearer: String?, apiKey: String): Boolean =
+  bearer != null && MessageDigest.isEqual(bearer.toByteArray(), apiKey.toByteArray())

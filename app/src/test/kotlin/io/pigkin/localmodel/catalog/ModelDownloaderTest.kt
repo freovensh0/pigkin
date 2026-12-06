@@ -98,6 +98,17 @@ class ModelDownloaderTest {
   }
 
   @Test
+  fun aResponseLongerThanTheCatalogSizeIsDeleted() {
+    val loader = downloader(FakeSource(content + ByteArray(1)))
+    val progress = mutableListOf<Long>()
+    val model = artifact(bytes = content)
+    assertEquals(DownloadFailure.Corrupt, failureOf { loader.download(model) { progress += it } })
+    assertFalse(loader.partFile(model).exists())
+    assertFalse(loader.file(model).exists())
+    assertTrue(progress.all { it <= content.size.toLong() })
+  }
+
+  @Test
   fun aKeptPartResumesFromItsLength() = runBlocking {
     val source = FakeSource(content)
     val loader = downloader(source)

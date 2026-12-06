@@ -57,6 +57,7 @@
     <!-- %1$s: the start of what the server answered instead. -->
     <string name="host_provider_not_json">The server did not return JSON: <xliff:g id="body" example="Not Found">%1$s</xliff:g></string>
     <string name="host_provider_no_data_list">The server\'s <xliff:g id="path">/models</xliff:g> response has no data list</string>
+    <string name="host_provider_too_large">The server\'s <xliff:g id="path">/models</xliff:g> response is too large to read.</string>
     <!-- Listing the models of a provider whose API key was removed, for example by the agent. -->
     <string name="host_subscription_no_key">No API key is saved for this provider</string>
 

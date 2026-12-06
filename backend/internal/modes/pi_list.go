@@ -15,10 +15,11 @@ import (
 )
 
 const (
-	listTimeout  = 15 * time.Second
-	bodyPreview  = 300
-	perMillion   = 1_000_000
-	htmlBodyText = `^\s*<(!doctype|html|head|body)`
+	listTimeout       = 15 * time.Second
+	bodyPreview       = 300
+	maxModelListBytes = 2 << 20
+	perMillion        = 1_000_000
+	htmlBodyText      = `^\s*<(!doctype|html|head|body)`
 )
 
 var htmlBody = regexp.MustCompile(`(?i)` + htmlBodyText)
@@ -65,9 +66,12 @@ func fetchModelList(baseURL, url, apiKey string) (map[string]modelDef, error) {
 		return nil, providerError("network", "Could not reach "+baseURL, "provider_unreachable", host.Message{"url": baseURL})
 	}
 	defer response.Body.Close()
-	body, err := io.ReadAll(response.Body)
+	body, err := io.ReadAll(io.LimitReader(response.Body, maxModelListBytes+1))
 	if err != nil {
 		return nil, providerError("network", "Could not reach "+baseURL, "provider_unreachable", host.Message{"url": baseURL})
+	}
+	if len(body) > maxModelListBytes {
+		return nil, providerError("bad_response", "The server's /models response is too large", "provider_too_large", nil)
 	}
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
 		code := httpErrorCode(response.StatusCode)
