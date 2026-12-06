@@ -33,8 +33,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sagernet.libghostty.GhosttyExtraKeysState
 import io.github.sagernet.libghostty.GhosttyExtraKeysState.StickyState
 import io.pigkin.R
-import io.pigkin.ui.components.glossButton
 import io.pigkin.ui.components.LucideIcon
+import io.pigkin.ui.components.glossButton
 import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
@@ -165,6 +165,7 @@ private fun RowScope.BarButton(
   val colors = pigkinColors
   val surface = when (sticky) {
     StickyState.INACTIVE -> Modifier.glossButton(CircleShape, colors.buttonBase)
+
     StickyState.ARMED ->
       Modifier
         .clip(CircleShape)

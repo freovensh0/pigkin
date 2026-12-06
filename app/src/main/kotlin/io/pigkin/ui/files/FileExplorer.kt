@@ -54,10 +54,10 @@ import io.pigkin.appGraph
 import io.pigkin.data.folderKey
 import io.pigkin.host.GitCommit
 import io.pigkin.ui.components.CapsLabel
-import io.pigkin.ui.components.glossButton
 import io.pigkin.ui.components.HeaderButton
 import io.pigkin.ui.components.LucideIcon
 import io.pigkin.ui.components.SnackbarStackState
+import io.pigkin.ui.components.glossButton
 import io.pigkin.ui.git.ChangesContent
 import io.pigkin.ui.git.ChangesPane
 import io.pigkin.ui.git.ExplorerTab
