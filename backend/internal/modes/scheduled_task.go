@@ -80,6 +80,11 @@ func scheduledTaskArgs(entry, prompt, model, thinking, id, sessionPath, sessionD
 
 // scheduledTaskRun runs a prompt once with the bundled Pi, mirroring host/src/modes/scheduled_task.ts.
 func scheduledTaskRun(ctx *Context) (host.Message, error) {
+	if configLocked(ctx.Env) {
+		return nil, host.NewError("config_busy",
+			"Pigkin is backing up, restoring or updating the configuration; try again in a moment",
+			&host.Text{Key: "config_busy"})
+	}
 	prompt, promptErr := scheduledTaskPrompt(ctx.Params)
 	if promptErr != nil {
 		return nil, promptErr

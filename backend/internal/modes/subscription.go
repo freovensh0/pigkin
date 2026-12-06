@@ -2,6 +2,7 @@ package modes
 
 import (
 	"encoding/json"
+	"path/filepath"
 	"strings"
 
 	"github.com/MichaelKinsy/PiG/ai"
@@ -232,6 +233,10 @@ func subscriptionSaveOp(ctx *Context) (host.Message, error) {
 		return nil, err
 	}
 
+	snapshot, err := snapshotText(filepath.Join(ctx.Env.ConfigDir, "models.json"))
+	if err != nil {
+		return nil, err
+	}
 	doc, err := readModelsJSON(ctx.Env.ConfigDir)
 	if err != nil {
 		return nil, err
@@ -315,7 +320,8 @@ func subscriptionSaveOp(ctx *Context) (host.Message, error) {
 	} else {
 		delete(doc.providers, providerID)
 	}
-	if !jsEqual(before, doc.providers[providerID]) {
+	modelsChanged := !jsEqual(before, doc.providers[providerID])
+	if modelsChanged {
 		if err := doc.write(ctx.Env.ConfigDir); err != nil {
 			return nil, err
 		}
@@ -336,26 +342,35 @@ func subscriptionSaveOp(ctx *Context) (host.Message, error) {
 	if len(patterns) == 0 && all {
 		return host.Message{}, nil
 	}
+	if err := rebuildProviderScopeAfterSave(ctx, settings, patterns, providerID, enabled, all); err != nil {
+		if modelsChanged {
+			_ = snapshot.restore()
+		}
+		return nil, err
+	}
+	return host.Message{}, nil
+}
+
+// rebuildProviderScopeAfterSave rebuilds enabledModels after models.json is
+// written; a failure here leaves the caller to roll that file back.
+func rebuildProviderScopeAfterSave(ctx *Context, settings host.Message, patterns []string, providerID string, enabled []string, all bool) error {
 	runtime, err := createRuntime(ctx, false)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer runtime.Close()
 	universe, err := scopeUniverse(runtime)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	enabledValue := []string(enabled)
 	var target []string
-	if all {
-		target = nil
-	} else {
-		target = enabledValue
+	if !all {
+		target = []string(enabled)
 	}
 	rebuilt := rebuildForProvider(patterns, providerID, target, universe)
 	rebuilt = putDefaultFirst(rebuilt, defaultRef(settings), universe)
 	setEnabledModels(settings, rebuilt)
-	return host.Message{}, writeSettings(ctx.Env.ConfigDir, settings)
+	return writeSettings(ctx.Env.ConfigDir, settings)
 }
 
 func beforeAsObject(value any) host.Message {
@@ -375,6 +390,10 @@ func localModelsSyncOp(ctx *Context) (host.Message, error) {
 		return nil, err
 	}
 	models, err := modelDefsParam(ctx.Params, "models")
+	if err != nil {
+		return nil, err
+	}
+	snapshot, err := snapshotText(filepath.Join(ctx.Env.ConfigDir, "models.json"))
 	if err != nil {
 		return nil, err
 	}
@@ -424,15 +443,29 @@ func localModelsSyncOp(ctx *Context) (host.Message, error) {
 		return host.Message{"changed": providerChanged}, nil
 	}
 
+	scopeChanged, err := saveLocalAfterProvider(ctx, settings, patterns, models)
+	if err != nil {
+		if providerChanged {
+			_ = snapshot.restore()
+		}
+		return nil, err
+	}
+	return host.Message{"changed": providerChanged || scopeChanged}, nil
+}
+
+// saveLocalAfterProvider writes the settings changes that follow the local
+// provider's models.json entry; a failure here leaves the caller to roll that
+// file back.
+func saveLocalAfterProvider(ctx *Context, settings host.Message, patterns []string, models []modelDef) (bool, error) {
 	scopeChanged, err := saveLocalScope(ctx, settings, patterns, models)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
 	compactionChanged, err := saveLocalCompaction(ctx, settings, models)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
-	return host.Message{"changed": providerChanged || scopeChanged || compactionChanged}, nil
+	return scopeChanged || compactionChanged, nil
 }
 
 func saveLocalScope(ctx *Context, settings host.Message, patterns []string, models []modelDef) (bool, error) {

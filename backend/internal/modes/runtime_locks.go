@@ -69,6 +69,9 @@ func clearStaleLock(path string) {
 	_ = os.Remove(stale)
 }
 
+// configLocked reports whether a live host holds the config lock.
+func configLocked(env host.Env) bool { return livePid(filepath.Join(env.Root, "config.lock")) != 0 }
+
 // withConfigLock serialises backups, restores, deletes and extension updates
 // across host processes. The returned function releases the lock.
 func withConfigLock(ctx *Context) (func(), error) {

@@ -44,14 +44,18 @@ func decodeJSONObject(text []byte) (host.Message, error) {
 var configWriteMu sync.Mutex
 
 func writeJSONFile(path string, value any) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return err
-	}
 	data, err := json.MarshalIndent(value, "", "  ")
 	if err != nil {
 		return err
 	}
 	data = append(data, '\n')
+	return writeFileAtomic(path, data)
+}
+
+func writeFileAtomic(path string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
 
 	configWriteMu.Lock()
 	defer configWriteMu.Unlock()
@@ -78,6 +82,48 @@ func writeJSONFile(path string, value any) error {
 		return err
 	}
 	return os.Rename(tmp, path)
+}
+
+// readTextFile reads a file's raw bytes, reporting whether it existed.
+func readTextFile(path string) ([]byte, bool, error) {
+	data, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, false, nil
+	}
+	if err != nil {
+		return nil, false, err
+	}
+	return data, true, nil
+}
+
+// textSnapshot is a config file's raw bytes before a save, so a later failure
+// can put them back byte-for-byte instead of leaving a half-applied save.
+type textSnapshot struct {
+	path    string
+	data    []byte
+	existed bool
+}
+
+func snapshotText(path string) (textSnapshot, error) {
+	data, existed, err := readTextFile(path)
+	if err != nil {
+		return textSnapshot{}, err
+	}
+	return textSnapshot{path: path, data: data, existed: existed}, nil
+}
+
+// restore writes the snapshot back atomically, or removes the file when it
+// never existed, serialized under the same lock as other config writes.
+func (s textSnapshot) restore() error {
+	if !s.existed {
+		configWriteMu.Lock()
+		defer configWriteMu.Unlock()
+		if err := os.Remove(s.path); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		return nil
+	}
+	return writeFileAtomic(s.path, s.data)
 }
 
 type modelsJSON struct {
@@ -123,7 +169,13 @@ func readSettings(configDir string) (host.Message, error) {
 	return settings, nil
 }
 
+// settingsWriteHook fails a settings write in tests; nil writes for real.
+var settingsWriteHook func() error
+
 func writeSettings(configDir string, settings host.Message) error {
+	if settingsWriteHook != nil {
+		return settingsWriteHook()
+	}
 	return writeJSONFile(filepath.Join(configDir, "settings.json"), settings)
 }
 

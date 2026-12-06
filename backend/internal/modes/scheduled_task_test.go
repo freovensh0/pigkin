@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"testing"
 
 	"github.com/freovensh0/pigkin/backend/internal/host"
@@ -79,6 +80,34 @@ func TestScheduledTaskResult(t *testing.T) {
 	}
 	if got["sessionPath"] != "/cfg/scheduled/a.jsonl" || got["cwd"] != "/home/user" || len(got) != 3 {
 		t.Fatalf("result has unexpected fields: %v", got)
+	}
+}
+
+func TestScheduledTaskRunRefusesWhileConfigLocked(t *testing.T) {
+	env := testEnv(t)
+	if err := os.Symlink(strconv.Itoa(os.Getpid()), filepath.Join(env.Root, "config.lock")); err != nil {
+		t.Fatal(err)
+	}
+	result := runOp(t, env, "scheduled_task_run", host.Message{"prompt": "hi"})
+	if opCode(result) != "config_busy" {
+		t.Fatalf("scheduled_task_run under the lock = %v, want config_busy", result)
+	}
+	text, ok := result["i18n"].(*host.Text)
+	if !ok || text.Key != "config_busy" {
+		t.Fatalf("i18n = %v, want key config_busy", result["i18n"])
+	}
+}
+
+func TestConfigLocked(t *testing.T) {
+	env := testEnv(t)
+	if configLocked(env) {
+		t.Fatal("configLocked = true with no lock")
+	}
+	if err := os.Symlink(strconv.Itoa(os.Getpid()), filepath.Join(env.Root, "config.lock")); err != nil {
+		t.Fatal(err)
+	}
+	if !configLocked(env) {
+		t.Fatal("configLocked = false under a lock held by a live pid")
 	}
 }
 

@@ -2,6 +2,7 @@ package modes
 
 import (
 	"net/url"
+	"path/filepath"
 	"regexp"
 	"sort"
 
@@ -113,6 +114,10 @@ func providerSaveOp(ctx *Context) (host.Message, error) {
 		return nil, host.NewError("bad_params", "Unsupported API type "+api, nil)
 	}
 
+	snapshot, err := snapshotText(filepath.Join(ctx.Env.ConfigDir, "models.json"))
+	if err != nil {
+		return nil, err
+	}
 	doc, err := readModelsJSON(ctx.Env.ConfigDir)
 	if err != nil {
 		return nil, err
@@ -160,34 +165,43 @@ func providerSaveOp(ctx *Context) (host.Message, error) {
 		return nil, err
 	}
 
-	if hasSettings && len(patterns) > 0 {
-		runtime, err := createRuntime(ctx, false)
-		if err != nil {
-			return nil, err
-		}
-		defer runtime.Close()
-		universe, err := scopeUniverse(runtime)
-		if err != nil {
-			return nil, err
-		}
-		scopeModels := make([]scopeModel, 0, len(models))
-		for _, model := range models {
-			name := model.Name
-			if name == "" {
-				name = model.ID
-			}
-			scopeModels = append(scopeModels, scopeModel{Provider: id, ID: model.ID, Name: name})
-		}
-		universe = replaceProviderModels(universe, id, scopeModels)
-		changed := keepProviderInScope(patterns, id, defaultRef(settings), universe)
-		if changed != nil {
-			setEnabledModels(settings, changed)
-			if err := writeSettings(ctx.Env.ConfigDir, settings); err != nil {
-				return nil, err
-			}
-		}
+	if err := keepProviderInScopeAfterSave(ctx, settings, patterns, hasSettings, id, models); err != nil {
+		_ = snapshot.restore()
+		return nil, err
 	}
 	return host.Message{}, nil
+}
+
+// keepProviderInScopeAfterSave keeps the saved provider's models in scope after
+// models.json is written; a failure here leaves the caller to roll that file back.
+func keepProviderInScopeAfterSave(ctx *Context, settings host.Message, patterns []string, hasSettings bool, id string, models []modelDef) error {
+	if !hasSettings || len(patterns) == 0 {
+		return nil
+	}
+	runtime, err := createRuntime(ctx, false)
+	if err != nil {
+		return err
+	}
+	defer runtime.Close()
+	universe, err := scopeUniverse(runtime)
+	if err != nil {
+		return err
+	}
+	scopeModels := make([]scopeModel, 0, len(models))
+	for _, model := range models {
+		name := model.Name
+		if name == "" {
+			name = model.ID
+		}
+		scopeModels = append(scopeModels, scopeModel{Provider: id, ID: model.ID, Name: name})
+	}
+	universe = replaceProviderModels(universe, id, scopeModels)
+	changed := keepProviderInScope(patterns, id, defaultRef(settings), universe)
+	if changed != nil {
+		setEnabledModels(settings, changed)
+		return writeSettings(ctx.Env.ConfigDir, settings)
+	}
+	return nil
 }
 
 func providerRemoveOp(ctx *Context) (host.Message, error) {
