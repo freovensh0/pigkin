@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
@@ -32,7 +31,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -53,6 +51,8 @@ import io.pigkin.ui.components.CapsLabel
 import io.pigkin.ui.components.HeaderBar
 import io.pigkin.ui.components.HeaderButton
 import io.pigkin.ui.components.LucideIcon
+import io.pigkin.ui.components.PillButton
+import io.pigkin.ui.components.PillTone
 import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
@@ -160,7 +160,7 @@ private fun SheetHeader(subagents: ChatSubagents) {
       icon = R.drawable.ic_lucide_bot,
       contentDescription = null,
       size = PigkinTokens.IconSize.md,
-      tint = colors.accent,
+      tint = colors.foregroundMuted,
     )
     Column(modifier = Modifier.weight(1f)) {
       Text(
@@ -309,8 +309,9 @@ private fun RunLine(run: SubagentRun, phase: SubagentPhase, question: String?) {
 }
 
 /**
- * A run's status as an icon: a ring with a dot while it runs, cobalt, or amber while it asks; an empty ring while
- * queued; a check once done, a cross once failed, a square once stopped, and an alert once interrupted.
+ * A run's status as an icon beside its status word in the row below: a ring with a dot while it runs, signal
+ * crimson, or amber while it asks; an empty ring while queued; a check once done, a cross once failed, a square
+ * once stopped, and an alert once interrupted.
  */
 @Composable
 internal fun PhaseIcon(phase: SubagentPhase, modifier: Modifier = Modifier) {
@@ -339,33 +340,14 @@ private fun RingDot(color: Color) {
   Canvas(modifier = Modifier.size(6.dp)) { drawCircle(color) }
 }
 
-/** An outlined red button with a square, which stops subagents. */
+/** A signal gloss pill with a square, which stops subagents. */
 @Composable
 internal fun StopButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-  val colors = pigkinColors
-  val shape = RoundedCornerShape(8.dp)
-  Row(
-    modifier = modifier
-      .heightIn(min = 40.dp)
-      .clip(shape)
-      .border(1.5.dp, colors.destructive, shape)
-      .clickable(onClick = onClick)
-      .padding(horizontal = PigkinTokens.Spacing.s16, vertical = PigkinTokens.Spacing.s8),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s6, Alignment.CenterHorizontally),
-  ) {
-    LucideIcon(
-      icon = R.drawable.ic_lucide_square,
-      contentDescription = null,
-      size = PigkinTokens.IconSize.sm,
-      tint = colors.destructive,
-    )
-    Text(
-      text = label,
-      color = colors.destructive,
-      fontSize = PigkinTokens.FontSize.base,
-      fontWeight = FontWeight.SemiBold,
-      maxLines = 1,
-    )
-  }
+  PillButton(
+    label = label,
+    onClick = onClick,
+    modifier = modifier,
+    tone = PillTone.Destructive,
+    icon = R.drawable.ic_lucide_square,
+  )
 }

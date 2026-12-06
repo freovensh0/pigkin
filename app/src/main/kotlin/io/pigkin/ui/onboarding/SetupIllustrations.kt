@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,11 +40,11 @@ import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 
-/** A step's icon on a rounded accent-washed tile; it turns into an accent check once [done]. */
+/** A step's icon on a flat surface1 hairline tile; it turns into a signal check tile once [done]. */
 @Composable
 internal fun IconTile(@DrawableRes icon: Int, done: Boolean, modifier: Modifier = Modifier) {
   val colors = pigkinColors
-  val shape = RoundedCornerShape(PigkinTokens.Radius.xxl)
+  val shape = RoundedCornerShape(PigkinTokens.Radius.md)
   AnimatedContent(
     targetState = done,
     modifier = modifier.size(TILE_SIZE),
@@ -66,14 +67,17 @@ internal fun IconTile(@DrawableRes icon: Int, done: Boolean, modifier: Modifier 
         )
       }
     } else {
-      Box(tile.background(colors.accentSoft, shape), contentAlignment = Alignment.Center) {
-        LucideIcon(icon = icon, contentDescription = null, size = ICON_SIZE, tint = colors.accent)
+      Box(
+        tile.background(colors.surface1, shape).border(PigkinTokens.hairline, colors.border, shape),
+        contentAlignment = Alignment.Center,
+      ) {
+        LucideIcon(icon = icon, contentDescription = null, size = ICON_SIZE, tint = colors.foregroundMuted)
       }
     }
   }
 }
 
-/** Where onboarding is: a dot per step, the current one stretched, finished ones in accent. */
+/** Where onboarding is: a dot per step, the current one stretched in signal, finished ones muted. */
 @Composable
 internal fun ProgressDots(done: List<Boolean>, current: Int, modifier: Modifier = Modifier) {
   val colors = pigkinColors
@@ -88,7 +92,7 @@ internal fun ProgressDots(done: List<Boolean>, current: Int, modifier: Modifier 
       val color by animateColorAsState(
         when {
           index == current -> colors.accent
-          isDone -> colors.accent.copy(alpha = DONE_DOT_ALPHA)
+          isDone -> colors.foregroundMuted
           else -> colors.borderAccent
         },
         label = "dot color",
@@ -115,7 +119,7 @@ internal fun PasteDemo(modifier: Modifier = Modifier) {
 @Composable
 private fun SetupTerminal(modifier: Modifier) {
   val colors = pigkinColors
-  val shape = RoundedCornerShape(PigkinTokens.Radius.xxl)
+  val shape = RoundedCornerShape(PigkinTokens.Radius.md)
   val mono = PigkinTokens.FontSize.code
   val description = stringResource(R.string.onboarding_setup_body)
   Column(
@@ -125,6 +129,7 @@ private fun SetupTerminal(modifier: Modifier) {
       // One description in place of the drawing's fake terminal lines, which a screen reader would read out.
       .clearAndSetSemantics { contentDescription = description }
       .background(colors.surface1, shape)
+      .border(PigkinTokens.hairline, colors.border, shape)
       .padding(PigkinTokens.Spacing.s16),
     verticalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s8),
   ) {
@@ -160,7 +165,6 @@ private val ICON_SIZE = 40.dp
 private const val FADE_MILLIS = 200
 private val DOT_SIZE = 6.dp
 private val DOT_CURRENT_WIDTH = 20.dp
-private const val DONE_DOT_ALPHA = 0.45f
 
 private val DEMO_WIDTH = 300.dp
 private const val PROMPT = "~ $ "

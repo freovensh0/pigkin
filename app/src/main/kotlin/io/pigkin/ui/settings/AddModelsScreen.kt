@@ -1,6 +1,7 @@
 package io.pigkin.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -129,7 +130,7 @@ private fun LazyListScope.modelRows(draft: ModelDraft, models: List<ModelConfig>
     }
 
     else -> itemsIndexed(shown) { index, config ->
-      val radius = PigkinTokens.Radius.xl
+      val radius = PigkinTokens.Radius.md
       val top = if (index == 0) radius else 0.dp
       val bottom = if (index == shown.lastIndex) radius else 0.dp
       val shape = RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom)
@@ -137,7 +138,8 @@ private fun LazyListScope.modelRows(draft: ModelDraft, models: List<ModelConfig>
         modifier = SettingsItemWidth
           .padding(top = if (index == 0) PigkinTokens.Spacing.s12 else 0.dp)
           .clip(shape)
-          .background(pigkinColors.surface1),
+          .background(pigkinColors.surface1)
+          .border(PigkinTokens.hairline, pigkinColors.border, shape),
       ) {
         if (index > 0) SettingsDivider()
         ModelPickRow(config, draft)
@@ -174,8 +176,8 @@ private fun AddCustomModelRow(modelId: String, lookup: CustomModelLookup, onAdd:
     Row(
       modifier = Modifier
         .fillMaxWidth()
-        .heightIn(min = 40.dp)
-        .clip(RoundedCornerShape(PigkinTokens.Radius.xl))
+        .heightIn(min = PigkinTokens.minTouchTarget)
+        .clip(RoundedCornerShape(PigkinTokens.Radius.md))
         .clickable(enabled = lookup.addingId == null, onClick = onAdd)
         .padding(horizontal = PigkinTokens.Spacing.s16),
       verticalAlignment = Alignment.CenterVertically,

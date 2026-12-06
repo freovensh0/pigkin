@@ -3,6 +3,7 @@ package io.pigkin.ui.settings
 import android.icu.text.ListFormatter
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -209,6 +210,7 @@ private fun KeyLine(line: String) {
       .fillMaxWidth()
       .padding(top = PigkinTokens.Spacing.s8)
       .background(colors.surface0, RoundedCornerShape(PigkinTokens.Radius.md))
+      .border(PigkinTokens.hairline, colors.border, RoundedCornerShape(PigkinTokens.Radius.md))
       .padding(horizontal = PigkinTokens.Spacing.s12, vertical = PigkinTokens.Spacing.s8),
     style = pathTextStyle,
     color = colors.foreground,

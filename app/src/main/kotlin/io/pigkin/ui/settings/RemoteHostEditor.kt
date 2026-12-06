@@ -2,6 +2,7 @@ package io.pigkin.ui.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -307,6 +308,7 @@ private fun AuthRow(
   Row(
     modifier = Modifier
       .fillMaxWidth()
+      .then(if (selected) Modifier.background(colors.surface2) else Modifier)
       .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
       .padding(horizontal = PigkinTokens.Spacing.s8, vertical = PigkinTokens.Spacing.s8),
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s4),
@@ -384,6 +386,7 @@ private fun PublicKeyLine(remoteHosts: RemoteHosts) {
       .fillMaxWidth()
       .padding(top = PigkinTokens.Spacing.s4)
       .background(colors.surface0, RoundedCornerShape(PigkinTokens.Radius.md))
+      .border(PigkinTokens.hairline, colors.border, RoundedCornerShape(PigkinTokens.Radius.md))
       .padding(start = PigkinTokens.Spacing.s12, top = PigkinTokens.Spacing.s8, bottom = PigkinTokens.Spacing.s8),
     verticalAlignment = Alignment.Top,
   ) {

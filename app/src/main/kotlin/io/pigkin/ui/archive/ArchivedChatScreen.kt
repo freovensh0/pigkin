@@ -3,6 +3,7 @@ package io.pigkin.ui.archive
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -342,8 +343,9 @@ private fun ReadOnlyBar(session: SessionInfo?, enabled: Boolean, onRestore: () -
       .background(colors.surface0)
       .navigationBarsPadding()
       .padding(horizontal = PigkinTokens.Spacing.s12, vertical = PigkinTokens.Spacing.s8)
-      .clip(RoundedCornerShape(PigkinTokens.Radius.xxl))
+      .clip(RoundedCornerShape(PigkinTokens.Radius.md))
       .background(colors.surface1)
+      .border(PigkinTokens.hairline, colors.border, RoundedCornerShape(PigkinTokens.Radius.md))
       .padding(start = PigkinTokens.Spacing.s12, end = PigkinTokens.Spacing.s8, top = 10.dp, bottom = 10.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s12),

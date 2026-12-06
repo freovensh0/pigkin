@@ -3,6 +3,7 @@ package io.pigkin.ui.settings
 import android.content.Context
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,10 +42,12 @@ import io.pigkin.data.ScheduledTaskRecurrence
 import io.pigkin.data.ScheduledTaskStore
 import io.pigkin.scheduler.ScheduledTaskRunner
 import io.pigkin.ui.chat.ConfirmDialog
+import io.pigkin.ui.components.CapsLabel
 import io.pigkin.ui.components.HeaderBar
 import io.pigkin.ui.components.HeaderButton
 import io.pigkin.ui.components.LucideIcon
 import io.pigkin.ui.components.PigkinSheet
+import io.pigkin.ui.components.RoundIconButton
 import io.pigkin.ui.components.SearchField
 import io.pigkin.ui.components.SheetRow
 import io.pigkin.ui.theme.PigkinTokens
@@ -198,12 +199,10 @@ private fun TaskList(
 
 @Composable
 private fun SectionLabel(text: String) {
-  Text(
+  CapsLabel(
     text = text,
-    modifier = Modifier.padding(start = PigkinTokens.Spacing.s4, top = PigkinTokens.Spacing.s8),
     color = pigkinColors.foregroundMuted,
-    fontSize = PigkinTokens.FontSize.sm,
-    fontWeight = FontWeight.SemiBold,
+    modifier = Modifier.padding(start = PigkinTokens.Spacing.s4, top = PigkinTokens.Spacing.s8),
   )
 }
 
@@ -215,6 +214,7 @@ private fun TaskCard(task: ScheduledTask, onClick: () -> Unit, onMenu: () -> Uni
       .fillMaxWidth()
       .clip(TASK_SHAPE)
       .background(pigkinColors.surface1)
+      .border(PigkinTokens.hairline, pigkinColors.border, TASK_SHAPE)
       .clickable(onClickLabel = stringResource(R.string.scheduled_task_open), onClick = onClick)
       .heightIn(min = 64.dp)
       .padding(start = PigkinTokens.Spacing.s12, end = PigkinTokens.Spacing.s4, top = 10.dp, bottom = 10.dp),
@@ -237,13 +237,12 @@ private fun TaskCard(task: ScheduledTask, onClick: () -> Unit, onMenu: () -> Uni
       )
       TaskSubtitle(task)
     }
-    IconButton(onClick = onMenu, modifier = Modifier.size(48.dp)) {
-      LucideIcon(
-        icon = R.drawable.ic_lucide_ellipsis,
-        contentDescription = stringResource(R.string.scheduled_task_actions),
-        tint = pigkinColors.foregroundMuted,
-      )
-    }
+    RoundIconButton(
+      icon = R.drawable.ic_lucide_ellipsis,
+      contentDescription = stringResource(R.string.scheduled_task_actions),
+      onClick = onMenu,
+      tint = pigkinColors.foregroundMuted,
+    )
   }
 }
 
@@ -337,7 +336,7 @@ private fun EmptyTasks(onAdd: () -> Unit, modifier: Modifier) {
   }
 }
 
-private val TASK_SHAPE = RoundedCornerShape(8.dp)
+private val TASK_SHAPE = RoundedCornerShape(PigkinTokens.Radius.md)
 
 private val ScheduledTask.statusIcon: Int
   get() = if (failed) R.drawable.ic_lucide_triangle_alert else R.drawable.ic_lucide_bell

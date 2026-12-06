@@ -1,6 +1,7 @@
 package io.pigkin.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,9 +20,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import io.pigkin.R
 import io.pigkin.data.ScheduledTaskRecurrence
+import io.pigkin.ui.components.glossButton
+import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 import java.text.DateFormat
@@ -132,20 +134,30 @@ private fun MonthDayChips(days: List<Int>, onDays: (List<Int>) -> Unit) {
 @Composable
 private fun DayChip(label: String, selected: Boolean, onClick: () -> Unit) {
   val colors = pigkinColors
+  val shape = CircleShape
   Box(
     modifier = Modifier
-      .heightIn(min = 40.dp)
-      .clip(CircleShape)
-      .background(if (selected) colors.accentSoft else colors.surface2)
+      .heightIn(min = PigkinTokens.minTouchTarget)
+      .then(
+        if (selected) {
+          Modifier.glossButton(shape, colors.buttonSignalBase)
+        } else {
+          Modifier
+            .clip(shape)
+            .background(colors.surface2, shape)
+            .border(PigkinTokens.hairline, colors.border, shape)
+        },
+      )
       .selectable(selected = selected, role = Role.Checkbox, onClick = onClick)
       .padding(horizontal = PigkinTokens.Spacing.s8, vertical = PigkinTokens.Spacing.s4),
     contentAlignment = Alignment.Center,
   ) {
     Text(
       text = label,
-      color = if (selected) colors.accent else colors.foregroundMuted,
+      color = if (selected) colors.buttonInkSignal else colors.foregroundMuted,
       fontSize = PigkinTokens.FontSize.sm,
       fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+      fontFamily = PigkinFonts.mono,
     )
   }
 }

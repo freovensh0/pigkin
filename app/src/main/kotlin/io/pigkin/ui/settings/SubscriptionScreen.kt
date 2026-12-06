@@ -2,6 +2,7 @@ package io.pigkin.ui.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -287,7 +288,8 @@ private fun SignedInBadge(label: String) {
   Row(
     modifier = Modifier
       .clip(CircleShape)
-      .background(colors.successSoft)
+      .background(colors.surface2)
+      .border(PigkinTokens.hairline, colors.border, CircleShape)
       .padding(horizontal = PigkinTokens.Spacing.s8, vertical = PigkinTokens.Spacing.s4),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s6),

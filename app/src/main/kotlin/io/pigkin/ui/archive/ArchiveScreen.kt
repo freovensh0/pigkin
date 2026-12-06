@@ -61,6 +61,7 @@ import io.pigkin.ui.components.SnackbarStack
 import io.pigkin.ui.components.SnackbarStackState
 import io.pigkin.ui.sidebar.FolderNames
 import io.pigkin.ui.sidebar.rememberFolderNames
+import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 import io.pigkin.ui.workspace.relativeTime
@@ -337,7 +338,7 @@ private fun ArchivedRow(
   }
   val shape = RoundedCornerShape(ROW_RADIUS)
   val highlight = if (selected) {
-    Modifier.background(colors.accentSoft).border(1.5.dp, colors.accent.copy(alpha = SELECTED_RING_ALPHA), shape)
+    Modifier.background(colors.surface2, shape).border(PigkinTokens.hairline, colors.border, shape)
   } else {
     Modifier
   }
@@ -387,8 +388,7 @@ private fun ArchivedRow(
   }
 }
 
-private val ROW_RADIUS = 8.dp
-private const val SELECTED_RING_ALPHA = 0.5f
+private val ROW_RADIUS = PigkinTokens.Radius.md
 
 /** The chat's [FolderLine], then how many subagents it ran, whose transcripts stay with it. */
 @Composable
@@ -439,7 +439,8 @@ internal fun FolderLine(session: SessionInfo, names: FolderNames, modifier: Modi
     Text(
       text = names.path(session.cwd),
       color = colors.foregroundMuted,
-      fontSize = PigkinTokens.FontSize.sm,
+      fontFamily = PigkinFonts.mono,
+      fontSize = PigkinTokens.FontSize.code,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
     )

@@ -1,6 +1,7 @@
 package io.pigkin.ui.onboarding
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -22,13 +23,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.pigkin.R
+import io.pigkin.ui.components.CapsLabel
 import io.pigkin.ui.components.PillButton
 import io.pigkin.ui.components.PillTone
 import io.pigkin.ui.components.RoundIconButton
@@ -127,16 +129,16 @@ private fun PageHeading(tag: String?, title: String, body: String) {
     verticalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s8),
   ) {
     tag?.let {
-      Text(
-        text = it.uppercase(),
+      Box(
         modifier = Modifier
-          .background(colors.accentSoft, CircleShape)
+          .clip(CircleShape)
+          .background(colors.surface2)
+          .border(PigkinTokens.hairline, colors.border, CircleShape)
           .padding(horizontal = PigkinTokens.Spacing.s8, vertical = PigkinTokens.Spacing.s2),
-        color = colors.foreground,
-        fontSize = TAG_SIZE,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = TAG_SPACING,
-      )
+        contentAlignment = Alignment.Center,
+      ) {
+        CapsLabel(text = it, color = colors.foregroundMuted, fontSize = TAG_SIZE)
+      }
     }
     Text(
       text = title,
@@ -200,4 +202,3 @@ private val ILLUSTRATED_MIN_HEIGHT = 480.dp
 private val TITLE_SIZE = 20.sp
 private val BODY_LINE_HEIGHT = 22.sp
 private val TAG_SIZE = 12.sp
-private val TAG_SPACING = 0.06.em

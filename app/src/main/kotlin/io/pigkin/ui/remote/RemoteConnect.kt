@@ -1,6 +1,7 @@
 package io.pigkin.ui.remote
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -187,8 +188,9 @@ private fun HostKeyDialog(host: String, prompt: RemotePrompt, onAnswer: (String?
       modifier = Modifier
         .fillMaxWidth()
         .padding(top = 14.dp)
-        .clip(RoundedCornerShape(8.dp))
+        .clip(RoundedCornerShape(PigkinTokens.Radius.md))
         .background(colors.surface0)
+        .border(PigkinTokens.hairline, colors.border, RoundedCornerShape(PigkinTokens.Radius.md))
         .padding(horizontal = 14.dp, vertical = 10.dp),
       verticalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s4),
     ) {
@@ -317,7 +319,7 @@ internal fun ShowToggle(shown: Boolean, onToggle: () -> Unit) {
     modifier = Modifier
       .clip(RoundedCornerShape(4.dp))
       .clickable(role = Role.Button, onClick = onToggle)
-      .heightIn(min = 36.dp)
+      .heightIn(min = PigkinTokens.minTouchTarget)
       .padding(horizontal = 10.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {

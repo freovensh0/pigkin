@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,6 +23,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.pigkin.R
 import io.pigkin.appGraph
@@ -41,6 +43,7 @@ import io.pigkin.localmodel.engine.Backend
 import io.pigkin.localmodel.engine.EngineKind
 import io.pigkin.ui.chat.ConfirmDialog
 import io.pigkin.ui.components.LucideIcon
+import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 
@@ -298,6 +301,7 @@ private fun DownloadProgress(download: DownloadState.Running) {
       ),
       color = pigkinColors.foregroundMuted,
       fontSize = PigkinTokens.FontSize.sm,
+      style = LocalTextStyle.current.merge(TextStyle(fontFeatureSettings = PigkinFonts.TABULAR)),
     )
   }
 }

@@ -1,6 +1,7 @@
 package io.pigkin.ui.settings
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,7 +50,9 @@ internal fun RunningAgentsScreen(onBack: () -> Unit) {
         SettingsRow(
           title = stringResource(stop.label),
           modifier =
-            Modifier.selectable(selected = selected, role = Role.RadioButton) { preferences.setIdleStop(stop) },
+            Modifier
+              .then(if (selected) Modifier.background(pigkinColors.surface2) else Modifier)
+              .selectable(selected = selected, role = Role.RadioButton) { preferences.setIdleStop(stop) },
         ) {
           if (selected) {
             LucideIcon(icon = R.drawable.ic_lucide_check, contentDescription = null, tint = pigkinColors.accent)

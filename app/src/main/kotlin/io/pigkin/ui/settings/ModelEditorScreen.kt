@@ -23,7 +23,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import io.pigkin.R
 import io.pigkin.host.ModelConfig
 import io.pigkin.ui.chat.thinkingLevelLabel
@@ -93,7 +92,7 @@ private fun ThinkingLevels(model: ModelForm) {
         modifier =
           Modifier
             .fillMaxWidth()
-            .heightIn(min = 44.dp)
+            .heightIn(min = PigkinTokens.minTouchTarget)
             .toggleable(value = enabled, role = Role.Checkbox, onValueChange = { model.setLevel(level, it) }),
         verticalAlignment = Alignment.CenterVertically,
       ) {

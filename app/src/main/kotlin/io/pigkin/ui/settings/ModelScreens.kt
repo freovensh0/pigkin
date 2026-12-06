@@ -16,9 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import io.pigkin.R
 import io.pigkin.host.ModelConfig
+import io.pigkin.ui.components.CapsLabel
 import io.pigkin.ui.components.DialogConfirm
 import io.pigkin.ui.components.PigkinDialog
 import io.pigkin.ui.components.SelectionCircle
@@ -83,7 +83,7 @@ private fun ModelRow(model: ModelForm, selection: ModelSelection, onOpenModel: (
   SettingsRow(
     title = title,
     modifier = Modifier
-      .then(if (selected) Modifier.background(pigkinColors.accentSoft) else Modifier)
+      .then(if (selected) Modifier.background(pigkinColors.surface2) else Modifier)
       .combinedClickable(
         onClickLabel = clickLabel,
         onLongClick = { selection.select(model.id) },
@@ -113,13 +113,7 @@ internal fun DiscardDialog(onDiscard: () -> Unit, onDismiss: () -> Unit) {
 
 @Composable
 internal fun FieldLabel(text: String, modifier: Modifier = Modifier) {
-  Text(
-    text = text,
-    modifier = modifier,
-    color = pigkinColors.foregroundMuted,
-    fontSize = PigkinTokens.FontSize.sm,
-    fontWeight = FontWeight.SemiBold,
-  )
+  CapsLabel(text = text, color = pigkinColors.foregroundMuted, modifier = modifier)
 }
 
 @Composable

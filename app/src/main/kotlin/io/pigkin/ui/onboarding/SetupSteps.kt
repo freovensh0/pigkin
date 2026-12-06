@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -327,10 +328,12 @@ private fun signInSpec(state: OnboardingState, onAction: (SetupAction) -> Unit):
 @Composable
 private fun SecurityNote() {
   val colors = pigkinColors
+  val shape = RoundedCornerShape(PigkinTokens.Radius.md)
   Row(
     modifier = Modifier
       .fillMaxWidth()
-      .background(colors.surface1, RoundedCornerShape(PigkinTokens.Radius.xl))
+      .background(colors.surface1, shape)
+      .border(PigkinTokens.hairline, colors.border, shape)
       .padding(PigkinTokens.Spacing.s12),
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s8),
     verticalAlignment = Alignment.CenterVertically,

@@ -59,6 +59,7 @@ import io.pigkin.ui.components.HeaderButton
 import io.pigkin.ui.components.LucideIcon
 import io.pigkin.ui.components.PillButton
 import io.pigkin.ui.components.SimmeringPot
+import io.pigkin.ui.components.StatusDot
 import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
@@ -357,19 +358,26 @@ private fun StatusLine(facts: SubagentFacts, stats: TranscriptStats?) {
     }
     for (part in parts) append(separator + part)
   }
-  Text(
-    text = text,
+  Row(
     modifier = Modifier.padding(
       start = PigkinTokens.Spacing.s16,
       end = PigkinTokens.Spacing.s16,
       bottom = PigkinTokens.Spacing.s8,
     ),
-    color = colors.foregroundMuted,
-    fontSize = PigkinTokens.FontSize.sm,
-    style = LocalTextStyle.current.copy(fontFeatureSettings = PigkinFonts.TABULAR),
-    maxLines = 1,
-    overflow = TextOverflow.Ellipsis,
-  )
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s8),
+  ) {
+    StatusDot(color = phaseColor)
+    Text(
+      text = text,
+      modifier = Modifier.weight(1f),
+      color = colors.foregroundMuted,
+      fontSize = PigkinTokens.FontSize.sm,
+      style = LocalTextStyle.current.copy(fontFeatureSettings = PigkinFonts.TABULAR),
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+  }
 }
 
 /** The transcript in the chat's own rows, or what stands in for it while it's read, gone or failed. */
@@ -468,8 +476,10 @@ private fun Note(text: String, detail: String? = null) {
     detail?.let {
       Text(
         text = it,
-        color = pigkinColors.foreground,
-        fontSize = PigkinTokens.FontSize.sm,
+        color = pigkinColors.foregroundMuted,
+        fontFamily = PigkinFonts.mono,
+        fontSize = PigkinTokens.FontSize.code,
+        lineHeight = PigkinTokens.LineHeight.code,
         textAlign = TextAlign.Center,
       )
     }

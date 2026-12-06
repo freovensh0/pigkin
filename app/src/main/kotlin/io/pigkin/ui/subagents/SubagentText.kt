@@ -39,7 +39,7 @@ internal val SubagentPhase.rowLabel: Int?
     SubagentPhase.Interrupted -> R.string.subagent_row_interrupted
   }
 
-/** Cobalt while it works, amber while it waits on the user, green once done, red once failed, muted otherwise. */
+/** Signal crimson while it works, amber while it waits on the user, green once done, red once failed, muted else. */
 @Composable
 internal fun phaseColor(phase: SubagentPhase): Color {
   val colors = pigkinColors

@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -191,7 +192,8 @@ private fun DeviceCodeBlock(step: DeviceCodeStep, onOpen: (String) -> Unit) {
     Row(
       modifier = Modifier
         .fillMaxWidth()
-        .background(colors.surface2, RoundedCornerShape(CODE_RADIUS))
+        .background(colors.surface0, RoundedCornerShape(CODE_RADIUS))
+        .border(PigkinTokens.hairline, colors.border, RoundedCornerShape(CODE_RADIUS))
         .padding(start = PigkinTokens.Spacing.s16, end = PigkinTokens.Spacing.s8)
         .padding(vertical = PigkinTokens.Spacing.s12),
       verticalAlignment = Alignment.CenterVertically,
@@ -284,7 +286,7 @@ internal fun LeadingRow(text: String, color: Color = pigkinColors.foreground, le
   }
 }
 
-private val CODE_RADIUS = 4.dp
+private val CODE_RADIUS = PigkinTokens.Radius.md
 private val CODE_SIZE = 20.sp
 private val CODE_TRACKING = 0.08.em
 

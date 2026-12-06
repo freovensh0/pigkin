@@ -1,17 +1,15 @@
 package io.pigkin.ui.onboarding
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,10 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -72,15 +67,18 @@ internal fun SetupPage(header: @Composable () -> Unit, content: @Composable Colu
   }
 }
 
-/** [spec] as a numbered card: a flat surface1 card with its status badge and title over its content. */
+/** [spec] as a numbered card: a flat surface1 hairline card with its status badge and title over its content. */
 @Composable
 internal fun StepCard(spec: StepSpec, number: Int, modifier: Modifier = Modifier) {
   val colors = pigkinColors
+  val shape = RoundedCornerShape(PigkinTokens.Radius.md)
   Column(
     modifier =
       modifier
         .fillMaxWidth()
-        .background(colors.surface1, RoundedCornerShape(PigkinTokens.Radius.xxl))
+        .clip(shape)
+        .background(colors.surface1)
+        .border(PigkinTokens.hairline, colors.border, shape)
         .padding(PigkinTokens.Spacing.s16),
     verticalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s8),
   ) {
@@ -101,7 +99,8 @@ internal fun StepCard(spec: StepSpec, number: Int, modifier: Modifier = Modifier
         Text(
           text = it,
           modifier = Modifier
-            .background(colors.accentSoft, RoundedCornerShape(BADGE_RADIUS))
+            .background(colors.surface2, RoundedCornerShape(BADGE_RADIUS))
+            .border(PigkinTokens.hairline, colors.border, RoundedCornerShape(BADGE_RADIUS))
             .padding(horizontal = PigkinTokens.Spacing.s8, vertical = PigkinTokens.Spacing.s2),
           color = colors.foreground,
           fontSize = BADGE_TEXT_SIZE,
@@ -157,7 +156,7 @@ private fun StatusBadge(number: Int, status: StepStatus) {
 
     StepStatus.Running -> Box(circle, contentAlignment = Alignment.Center) { SimmeringPot(tint = colors.foreground) }
 
-    StepStatus.Failed -> Box(circle.background(colors.dangerSoft), contentAlignment = Alignment.Center) {
+    StepStatus.Failed -> Box(circle.background(colors.surface2), contentAlignment = Alignment.Center) {
       LucideIcon(
         icon = R.drawable.ic_lucide_circle_alert,
         contentDescription = stringResource(R.string.onboarding_status_failed),
@@ -205,23 +204,7 @@ internal fun WaitingRow(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 internal fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-  val colors = pigkinColors
-  Button(
-    onClick = onClick,
-    modifier = modifier.heightIn(min = PigkinTokens.minTouchTarget),
-    enabled = enabled,
-    shape = RoundedCornerShape(PigkinTokens.Radius.md),
-    colors =
-      ButtonDefaults.buttonColors(
-        containerColor = colors.accent,
-        contentColor = colors.accentForeground,
-        disabledContainerColor = colors.surface2,
-        disabledContentColor = colors.foregroundExtraMuted,
-      ),
-    contentPadding = ButtonPadding,
-  ) {
-    Text(text = text, fontSize = PigkinTokens.FontSize.base)
-  }
+  PillButton(label = text, onClick = onClick, modifier = modifier, tone = PillTone.Primary, enabled = enabled)
 }
 
 @Composable
@@ -231,37 +214,26 @@ internal fun SecondaryButton(
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
 ) {
-  val colors = pigkinColors
-  OutlinedButton(
-    onClick = onClick,
-    modifier = modifier.heightIn(min = PigkinTokens.minTouchTarget),
-    enabled = enabled,
-    shape = RoundedCornerShape(PigkinTokens.Radius.md),
-    border = BorderStroke(1.dp, colors.borderAccent),
-    colors =
-      ButtonDefaults.outlinedButtonColors(
-        contentColor = colors.foreground,
-        disabledContentColor = colors.foregroundExtraMuted,
-      ),
-    contentPadding = ButtonPadding,
-  ) {
-    Text(text = text, fontSize = PigkinTokens.FontSize.base)
-  }
+  PillButton(label = text, onClick = onClick, modifier = modifier, tone = PillTone.Tonal, enabled = enabled)
 }
 
 /**
- * A short Termux command in the code font on a surface2 well, which reads on both the onboarding page and a step
- * card, with a button that copies it. It wraps rather than scrolling sideways, so all of it shows before it's copied.
+ * A short Termux command in the code font on a surface0 hairline well, which reads on both the onboarding page and a
+ * step card, with a button that copies it. It wraps rather than scrolling sideways, so all of it shows before it's
+ * copied.
  */
 @Composable
 internal fun CommandBox(command: String, modifier: Modifier = Modifier) {
   val colors = pigkinColors
   val context = LocalContext.current
+  val shape = RoundedCornerShape(PigkinTokens.Radius.md)
   Row(
     modifier =
       modifier
         .fillMaxWidth()
-        .background(colors.surface2, RoundedCornerShape(COMMAND_RADIUS))
+        .clip(shape)
+        .background(colors.surface0)
+        .border(PigkinTokens.hairline, colors.border, shape)
         .padding(start = PigkinTokens.Spacing.s12, end = PigkinTokens.Spacing.s4)
         .padding(vertical = PigkinTokens.Spacing.s8),
     verticalAlignment = Alignment.Top,
@@ -304,9 +276,7 @@ internal fun ProgressLines(lines: List<String>, modifier: Modifier = Modifier) {
 }
 
 private val STEP_TEXT_LINE_HEIGHT = 19.sp
-private val ButtonPadding = PaddingValues(horizontal = PigkinTokens.Spacing.s16, vertical = PigkinTokens.Spacing.s6)
 private val CARD_TITLE_LINE_HEIGHT = 20.sp
 private val BADGE_SIZE = 24.dp
-private val BADGE_RADIUS = 8.dp
+private val BADGE_RADIUS = PigkinTokens.Radius.md
 private val BADGE_TEXT_SIZE = 12.sp
-private val COMMAND_RADIUS = 4.dp

@@ -1,7 +1,13 @@
 package io.pigkin.ui.settings
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -10,8 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
@@ -19,10 +23,15 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -30,30 +39,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import io.pigkin.R
+import io.pigkin.ui.components.CapsLabel
 import io.pigkin.ui.components.RoundIconButton
 import io.pigkin.ui.components.SimmeringPot
+import io.pigkin.ui.components.glossButton
 import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 
-/** The label over a settings card or list: small, bold and spaced out, in the muted colour. */
+/** The label over a settings card or list: a mono micro-label in the muted colour. */
 @Composable
 internal fun SectionLabel(text: String, modifier: Modifier = Modifier) {
-  Text(
+  CapsLabel(
     text = text,
-    modifier = modifier.padding(horizontal = PigkinTokens.Spacing.s12),
     color = pigkinColors.foregroundMuted,
-    fontSize = SECTION_LABEL_SIZE,
-    fontWeight = FontWeight.Bold,
-    letterSpacing = SECTION_LABEL_TRACKING,
+    modifier = modifier.padding(horizontal = PigkinTokens.Spacing.s12),
   )
 }
-
-private val SECTION_LABEL_SIZE = 12.sp
-private val SECTION_LABEL_TRACKING = 0.06.em
 
 /**
  * A settings switch. Its row is the toggleable target, so the switch only shows the state. The unchecked thumb takes
@@ -139,7 +142,7 @@ internal fun SettingsProgressLine(text: String) {
 /** The shape of a settings form field: the same rounded well as a dialog's field. */
 internal val SettingsFieldShape = RoundedCornerShape(4.dp)
 
-/** A settings form field's colours: a raised well with a hairline that turns cobalt while focused. */
+/** A settings form field's colours: a raised well with a hairline that turns signal crimson while focused. */
 @Composable
 internal fun settingsFieldColors(): TextFieldColors {
   val colors = pigkinColors
@@ -155,29 +158,55 @@ internal fun settingsFieldColors(): TextFieldColors {
 }
 
 /**
- * A page's full-width Save: a filled cobalt pill like [io.pigkin.ui.components.PillButton], which shows the
+ * A page's full-width Save: a signal gloss pill like [io.pigkin.ui.components.PillButton], which shows the
  * simmering pot in place of its label while [saving].
  */
 @Composable
 internal fun SettingsSaveButton(label: String, saving: Boolean, enabled: Boolean, onClick: () -> Unit) {
   val colors = pigkinColors
-  Button(
-    onClick = onClick,
-    modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
-    enabled = enabled,
-    shape = CircleShape,
-    colors = ButtonDefaults.buttonColors(
-      containerColor = colors.accent,
-      contentColor = colors.accentForeground,
-      disabledContainerColor = colors.accent.copy(alpha = DISABLED_ALPHA),
-      disabledContentColor = colors.accentForeground.copy(alpha = DISABLED_ALPHA),
-    ),
-    contentPadding = PaddingValues(horizontal = PigkinTokens.Spacing.s16, vertical = PigkinTokens.Spacing.s8),
+  val base = colors.buttonSignalBase
+  val ink = colors.buttonInkSignal
+  val interaction = remember { MutableInteractionSource() }
+  val pressed by interaction.collectIsPressedAsState()
+  val scale by animateFloatAsState(
+    targetValue = if (pressed) 0.97f else 1f,
+    animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
+    label = "SettingsSaveButtonPress",
+  )
+  val sinkPx = with(LocalDensity.current) { 2.dp.toPx() }
+  Box(
+    modifier = Modifier
+      .fillMaxWidth()
+      .heightIn(min = PigkinTokens.minTouchTarget)
+      .graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+        translationY = if (pressed) sinkPx else 0f
+      }
+      .glossButton(
+        CircleShape,
+        if (enabled) base else base.copy(alpha = DISABLED_ALPHA),
+      )
+      .clickable(
+        enabled = enabled,
+        interactionSource = interaction,
+        indication = null,
+        role = Role.Button,
+        onClick = onClick,
+      )
+      .padding(horizontal = PigkinTokens.Spacing.s16, vertical = PigkinTokens.Spacing.s8),
+    contentAlignment = Alignment.Center,
   ) {
     if (saving) {
-      SimmeringPot(tint = colors.accentForeground)
+      SimmeringPot(tint = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA))
     } else {
-      Text(text = label, fontSize = PigkinTokens.FontSize.base, fontWeight = FontWeight.SemiBold)
+      Text(
+        text = label,
+        color = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA),
+        fontSize = PigkinTokens.FontSize.base,
+        fontWeight = FontWeight.SemiBold,
+        textAlign = TextAlign.Center,
+      )
     }
   }
 }

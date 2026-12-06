@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,12 +16,13 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,19 +35,22 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.pigkin.R
 import io.pigkin.ui.components.LucideIcon
+import io.pigkin.ui.components.glossButton
 import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 
-/** A settings section: an optional small bold muted label over a flat surface1 card. */
+/** A settings section: an optional mono micro-label over a flat surface1 card with a hairline border. */
 @Composable
 internal fun SettingsSection(
   title: String?,
@@ -53,7 +58,7 @@ internal fun SettingsSection(
   content: @Composable ColumnScope.() -> Unit,
 ) {
   val colors = pigkinColors
-  val shape = RoundedCornerShape(PigkinTokens.Radius.xl)
+  val shape = RoundedCornerShape(PigkinTokens.Radius.md)
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s8)) {
     if (title != null) SectionLabel(title)
     Column(
@@ -61,7 +66,8 @@ internal fun SettingsSection(
         Modifier
           .fillMaxWidth()
           .clip(shape)
-          .background(colors.surface1),
+          .background(colors.surface1)
+          .border(PigkinTokens.hairline, colors.border, shape),
       content = content,
     )
   }
@@ -97,7 +103,10 @@ internal fun SettingsRow(
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s12),
   ) {
     if (leading != null) {
-      Box(modifier = Modifier.size(20.dp), contentAlignment = Alignment.Center) { leading() }
+      Box(
+        modifier = Modifier.sizeIn(minWidth = 20.dp, minHeight = 20.dp),
+        contentAlignment = Alignment.Center,
+      ) { leading() }
     }
     Column(modifier = Modifier.weight(1f)) {
       Text(text = title, color = titleColor, fontSize = PigkinTokens.FontSize.base, fontWeight = FontWeight.Medium)
@@ -113,10 +122,18 @@ internal fun SettingsRow(
   }
 }
 
-/** Muted trailing value of a [SettingsRow]. */
+/** Muted trailing value of a [SettingsRow]; tabular figures keep counts and versions from jittering. */
 @Composable
 internal fun SettingsValue(text: String) {
-  Text(text = text, color = pigkinColors.foregroundMuted, fontSize = PigkinTokens.FontSize.base, maxLines = 1)
+  Text(
+    text = text,
+    color = pigkinColors.foregroundMuted,
+    fontSize = PigkinTokens.FontSize.base,
+    style = LocalTextStyle.current.merge(TextStyle(fontFeatureSettings = PigkinFonts.TABULAR)),
+    textAlign = TextAlign.End,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+  )
 }
 
 /** A 12sp line under a section or field; destructive for errors. */
@@ -131,9 +148,9 @@ internal fun SettingsCaption(text: String, modifier: Modifier = Modifier, color:
 }
 
 /**
- * An error on a settings page, washed in the destructive colour: an optional bold [title], what to do in [message],
- * and the raw [detail] (a server's own words) in a selectable code font. [standalone], it is a rounded card with an
- * alert icon; otherwise it fills the bottom of a settings card, its text lined up with the row titles above it, whose
+ * An error on a settings page: an optional bold [title], what to do in [message], and the raw [detail] (a server's
+ * own words) in a selectable code font. [standalone], it is a flat surface1 card with a hairline border and an alert
+ * icon; otherwise it fills the bottom of a settings card, its text lined up with the row titles above it, whose
  * status icon already marks the error.
  */
 @Composable
@@ -145,12 +162,20 @@ internal fun ErrorPanel(
   standalone: Boolean = true,
 ) {
   val colors = pigkinColors
-  val wash = colors.dangerSoft
   Row(
     modifier =
       modifier
         .fillMaxWidth()
-        .background(wash, if (standalone) RoundedCornerShape(PANEL_RADIUS) else RectangleShape)
+        .then(
+          if (standalone) {
+            Modifier
+              .clip(RoundedCornerShape(PANEL_RADIUS))
+              .background(colors.surface1)
+              .border(PigkinTokens.hairline, colors.border, RoundedCornerShape(PANEL_RADIUS))
+          } else {
+            Modifier
+          },
+        )
         .padding(
           start = if (standalone) PigkinTokens.Spacing.s12 else CARD_TEXT_START,
           top = PigkinTokens.Spacing.s12,
@@ -198,7 +223,8 @@ private fun ErrorDetail(detail: String) {
       modifier =
         Modifier
           .fillMaxWidth()
-          .background(colors.surface0.copy(alpha = DETAIL_BACKGROUND_ALPHA), RoundedCornerShape(PigkinTokens.Radius.md))
+          .background(colors.surface0, RoundedCornerShape(PigkinTokens.Radius.md))
+          .border(PigkinTokens.hairline, colors.border, RoundedCornerShape(PigkinTokens.Radius.md))
           .padding(horizontal = PigkinTokens.Spacing.s8, vertical = PigkinTokens.Spacing.s6),
       color = colors.foreground,
       fontFamily = PigkinFonts.mono,
@@ -208,13 +234,12 @@ private fun ErrorDetail(detail: String) {
   }
 }
 
-private val PANEL_RADIUS = 8.dp
-private const val DETAIL_BACKGROUND_ALPHA = 0.7f
+private val PANEL_RADIUS = PigkinTokens.Radius.md
 
 /** Where a [SettingsRow]'s text starts after its leading icon: the row's padding, the 20dp icon box and the gap. */
 private val CARD_TEXT_START = PigkinTokens.Spacing.s16 + 20.dp + PigkinTokens.Spacing.s12
 
-/** A segmented control: a pill-shaped surface2 track with the selected segment raised on surface3. */
+/** A segmented control: a surface0 hairline track with the selected segment on surface2 with its hairline. */
 @Composable
 internal fun <T> SegmentedControl(
   options: List<T>,
@@ -224,22 +249,30 @@ internal fun <T> SegmentedControl(
   segment: @Composable (option: T, isSelected: Boolean) -> Unit,
 ) {
   val colors = pigkinColors
+  val trackShape = RoundedCornerShape(PigkinTokens.Radius.md)
   Row(
     modifier =
       modifier
-        .clip(CircleShape)
-        .background(colors.surface2)
+        .clip(trackShape)
+        .background(colors.surface0)
+        .border(PigkinTokens.hairline, colors.border, trackShape)
         .padding(3.dp),
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s2),
   ) {
     options.forEach { option ->
       val isSelected = option == selected
+      val segmentShape = RoundedCornerShape(PigkinTokens.Radius.sm)
       Box(
         modifier =
           Modifier
             .heightIn(min = PigkinTokens.minTouchTarget)
-            .clip(CircleShape)
-            .background(if (isSelected) colors.surface3 else Color.Transparent)
+            .clip(segmentShape)
+            .background(if (isSelected) colors.surface2 else Color.Transparent, segmentShape)
+            .border(
+              PigkinTokens.hairline,
+              if (isSelected) colors.border else Color.Transparent,
+              segmentShape,
+            )
             .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(option) })
             .padding(horizontal = PigkinTokens.Spacing.s12),
         contentAlignment = Alignment.Center,
@@ -266,7 +299,7 @@ internal fun DashedActionRow(
         .fillMaxWidth()
         .heightIn(min = 52.dp)
         .drawBehind {
-          val stroke = 1.5.dp.toPx()
+          val stroke = PigkinTokens.hairline.toPx()
           val dash = 5.dp.toPx()
           drawRoundRect(
             color = colors.borderAccent,
@@ -292,29 +325,34 @@ internal fun DashedActionRow(
   }
 }
 
-/** A small tonal pill for row actions. */
+/** A small tonal gloss pill for row actions. */
 @Composable
 internal fun SmallButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
   val colors = pigkinColors
+  val base = colors.buttonBase
+  val ink = colors.buttonInk
   Box(
     modifier =
       modifier
         .heightIn(min = PigkinTokens.minTouchTarget)
-        .clip(CircleShape)
-        .background(colors.surface2)
-        .alpha(if (enabled) 1f else 0.5f)
-        .clickable(enabled = enabled, onClick = onClick)
+        .glossButton(
+          CircleShape,
+          if (enabled) base else base.copy(alpha = SMALL_BUTTON_DISABLED_ALPHA),
+        )
+        .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
         .padding(horizontal = PigkinTokens.Spacing.s12),
     contentAlignment = Alignment.Center,
   ) {
     Text(
       text = label,
-      color = colors.foreground,
+      color = if (enabled) ink else ink.copy(alpha = SMALL_BUTTON_DISABLED_ALPHA),
       fontSize = PigkinTokens.FontSize.meta,
       fontWeight = FontWeight.SemiBold,
     )
   }
 }
+
+private const val SMALL_BUTTON_DISABLED_ALPHA = 0.5f
 
 internal fun copyToClipboard(context: Context, label: String, text: String) {
   context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(label, text))

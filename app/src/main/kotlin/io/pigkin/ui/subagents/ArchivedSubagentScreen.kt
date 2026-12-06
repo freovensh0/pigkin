@@ -1,6 +1,7 @@
 package io.pigkin.ui.subagents
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -103,8 +104,9 @@ private fun ReadOnlyNote() {
       .background(colors.surface0)
       .navigationBarsPadding()
       .padding(horizontal = PigkinTokens.Spacing.s12, vertical = PigkinTokens.Spacing.s8)
-      .clip(RoundedCornerShape(PigkinTokens.Radius.xxl))
+      .clip(RoundedCornerShape(PigkinTokens.Radius.md))
       .background(colors.surface1)
+      .border(PigkinTokens.hairline, colors.border, RoundedCornerShape(PigkinTokens.Radius.md))
       .padding(horizontal = PigkinTokens.Spacing.s12, vertical = 10.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s12),
