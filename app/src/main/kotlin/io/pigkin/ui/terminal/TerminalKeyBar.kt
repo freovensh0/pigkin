@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,7 +33,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sagernet.libghostty.GhosttyExtraKeysState
 import io.github.sagernet.libghostty.GhosttyExtraKeysState.StickyState
 import io.pigkin.R
+import io.pigkin.ui.components.glossButton
 import io.pigkin.ui.components.LucideIcon
+import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 
@@ -148,8 +150,9 @@ internal fun Modifier.topHairline(color: Color): Modifier = drawBehind {
 }
 
 /**
- * A key on the bar. A modifier's three states read apart at a glance: off is a plain key, armed (for the next key
- * only) is washed in the accent, and locked is filled with it.
+ * A key on the bar, a gloss-coated pill at least 48dp tall with a monospace label. A modifier's three states read
+ * apart at a glance: off is a tonal gloss pill, armed (for the next key only) is a flat surface2 pill edged with a
+ * hairline and a signal-coloured label, and locked is a signal gloss pill.
  */
 @Composable
 private fun RowScope.BarButton(
@@ -160,24 +163,26 @@ private fun RowScope.BarButton(
   onClick: () -> Unit,
 ) {
   val colors = pigkinColors
-  val shape = RoundedCornerShape(KEY_RADIUS)
-  val (background, content) = when (sticky) {
-    StickyState.INACTIVE -> colors.surface2 to colors.foreground
-    StickyState.ARMED -> colors.accentSoft to colors.accent
-    StickyState.LOCKED -> colors.accent to colors.accentForeground
+  val surface = when (sticky) {
+    StickyState.INACTIVE -> Modifier.glossButton(CircleShape, colors.buttonBase)
+    StickyState.ARMED ->
+      Modifier
+        .clip(CircleShape)
+        .background(colors.surface2)
+        .border(PigkinTokens.hairline, colors.borderAccent, CircleShape)
+
+    StickyState.LOCKED -> Modifier.glossButton(CircleShape, colors.buttonSignalBase)
   }
-  val ring = if (sticky == StickyState.ARMED) {
-    Modifier.border(1.dp, colors.accent.copy(alpha = ARMED_RING_ALPHA), shape)
-  } else {
-    Modifier
+  val content = when (sticky) {
+    StickyState.INACTIVE -> colors.buttonInk
+    StickyState.ARMED -> colors.accent
+    StickyState.LOCKED -> colors.buttonInkSignal
   }
   Box(
     modifier = Modifier
       .weight(1f)
       .height(PigkinTokens.minTouchTarget)
-      .clip(shape)
-      .background(background)
-      .then(ring)
+      .then(surface)
       .clickable(onClick = onClick)
       .semantics { description?.let { contentDescription = it } },
     contentAlignment = Alignment.Center,
@@ -188,12 +193,10 @@ private fun RowScope.BarButton(
       Text(
         text = label,
         color = content,
+        fontFamily = PigkinFonts.mono,
         fontSize = PigkinTokens.FontSize.meta,
         fontWeight = FontWeight.SemiBold,
       )
     }
   }
 }
-
-private val KEY_RADIUS = 4.dp
-private const val ARMED_RING_ALPHA = 0.5f

@@ -73,7 +73,7 @@ internal fun MarkdownPreview(source: String, modifier: Modifier) {
 @Composable
 private fun FrontMatterTable(rows: List<Pair<String, String>>) {
   val colors = pigkinColors
-  val shape = RoundedCornerShape(PigkinTokens.Radius.xl)
+  val shape = RoundedCornerShape(PigkinTokens.Radius.md)
   SelectionContainer {
     BoxWithConstraints(
       modifier = Modifier
@@ -81,13 +81,13 @@ private fun FrontMatterTable(rows: List<Pair<String, String>>) {
         .fillMaxWidth()
         .clip(shape)
         .background(colors.surface1)
-        .border(1.dp, colors.border, shape),
+        .border(PigkinTokens.hairline, colors.border, shape),
     ) {
       // The key column's background is drawn behind each row, so it spans the row whichever cell is taller.
       val keyWidth = min(maxWidth * KEY_SHARE, KEY_MAX_WIDTH)
       Column {
         rows.forEachIndexed { index, (key, value) ->
-          if (index > 0) HorizontalDivider(thickness = 1.dp, color = colors.border)
+          if (index > 0) HorizontalDivider(thickness = PigkinTokens.hairline, color = colors.border)
           Row(
             modifier = Modifier
               .fillMaxWidth()

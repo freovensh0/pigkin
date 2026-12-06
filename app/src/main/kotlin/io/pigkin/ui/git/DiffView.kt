@@ -117,7 +117,7 @@ private fun codeStyle(): TextStyle {
       fontFamily = PigkinFonts.mono,
       fontSize = PigkinTokens.FontSize.code,
       lineHeight = PigkinTokens.LineHeight.code,
-      fontFeatureSettings = PigkinFonts.FEATURES,
+      fontFeatureSettings = PigkinFonts.TABULAR,
       textDirection = TextDirection.Ltr,
     )
   }
@@ -180,6 +180,21 @@ private fun Modifier.cardRow(colors: PigkinColors, first: Boolean, last: Boolean
   val inCard = padding(horizontal = CARD_MARGIN)
     .fillMaxWidth()
     .background(colors.surface1, if (last) CardBottomShape else RectangleShape)
+    .drawBehind {
+      val stroke = PigkinTokens.hairline.toPx()
+      val corner = if (last) PigkinTokens.Radius.md.toPx() else 0f
+      drawLine(colors.border, Offset(stroke / 2f, 0f), Offset(stroke / 2f, size.height - corner), stroke)
+      drawLine(
+        colors.border,
+        Offset(size.width - stroke / 2f, 0f),
+        Offset(size.width - stroke / 2f, size.height - corner),
+        stroke,
+      )
+      if (last) {
+        val y = size.height - stroke / 2f
+        drawLine(colors.border, Offset(corner, y), Offset(size.width - corner, y), stroke)
+      }
+    }
     .padding(start = WELL_INSET, end = WELL_INSET, bottom = if (last) WELL_INSET else 0.dp)
   val well = when {
     first && last -> RoundedCornerShape(WELL_RADIUS)
@@ -216,15 +231,17 @@ private fun LineRow(line: DiffRow.Line, highlight: SideHighlight?, style: DiffRo
     DiffLineKind.Context -> Color.Transparent to colors.foregroundExtraMuted
   }
   val gutterWidth = style.gutterWidth
-  // The wash again over the gutter makes it a step stronger, whatever height the wrapped line takes.
-  val gutter = if (line.kind == DiffLineKind.Context) {
-    Modifier
-  } else {
-    Modifier.drawBehind {
-      val width = gutterWidth.toPx()
-      val start = if (layoutDirection == LayoutDirection.Ltr) 0f else size.width - width
+  // The wash again over the gutter makes it a step stronger, whatever height the wrapped line takes; the gutter's
+  // edge is a hairline on every row.
+  val gutter = Modifier.drawBehind {
+    val stroke = PigkinTokens.hairline.toPx()
+    val width = gutterWidth.toPx()
+    val start = if (layoutDirection == LayoutDirection.Ltr) 0f else size.width - width
+    if (line.kind != DiffLineKind.Context) {
       drawRect(background, topLeft = Offset(start, 0f), size = Size(width, size.height))
     }
+    val edge = if (layoutDirection == LayoutDirection.Ltr) width - stroke / 2f else size.width - width + stroke / 2f
+    drawLine(colors.border, Offset(edge, 0f), Offset(edge, size.height), stroke)
   }
   Row(modifier = modifier.fillMaxWidth().background(background).then(gutter)) {
     Text(
@@ -331,13 +348,13 @@ internal val CARD_GAP = PigkinTokens.Spacing.s12
 /** How far a file card sits in from the list's sides. */
 internal val CARD_MARGIN = PigkinTokens.Spacing.s12
 
-internal val CardShape = RoundedCornerShape(PigkinTokens.Radius.xl)
-internal val CardTopShape = RoundedCornerShape(topStart = PigkinTokens.Radius.xl, topEnd = PigkinTokens.Radius.xl)
+internal val CardShape = RoundedCornerShape(PigkinTokens.Radius.md)
+internal val CardTopShape = RoundedCornerShape(topStart = PigkinTokens.Radius.md, topEnd = PigkinTokens.Radius.md)
 private val CardBottomShape =
-  RoundedCornerShape(bottomStart = PigkinTokens.Radius.xl, bottomEnd = PigkinTokens.Radius.xl)
+  RoundedCornerShape(bottomStart = PigkinTokens.Radius.md, bottomEnd = PigkinTokens.Radius.md)
 
 /** How far the well of lines sits in from its card's sides and bottom. */
 private val WELL_INSET = PigkinTokens.Spacing.s6
-private val WELL_RADIUS = PigkinTokens.Radius.lg
+private val WELL_RADIUS = PigkinTokens.Radius.md
 private val WellTopShape = RoundedCornerShape(topStart = WELL_RADIUS, topEnd = WELL_RADIUS)
 private val WellBottomShape = RoundedCornerShape(bottomStart = WELL_RADIUS, bottomEnd = WELL_RADIUS)

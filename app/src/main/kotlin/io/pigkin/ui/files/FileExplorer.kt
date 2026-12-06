@@ -14,12 +14,13 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalTextStyle
@@ -34,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -50,9 +53,10 @@ import io.pigkin.R
 import io.pigkin.appGraph
 import io.pigkin.data.folderKey
 import io.pigkin.host.GitCommit
+import io.pigkin.ui.components.CapsLabel
+import io.pigkin.ui.components.glossButton
 import io.pigkin.ui.components.HeaderButton
 import io.pigkin.ui.components.LucideIcon
-import io.pigkin.ui.components.RoundIconButton
 import io.pigkin.ui.components.SnackbarStackState
 import io.pigkin.ui.git.ChangesContent
 import io.pigkin.ui.git.ChangesPane
@@ -263,7 +267,11 @@ private fun ExplorerHeader(
     modifier = Modifier
       .padding(top = PigkinTokens.Spacing.s8)
       .fillMaxWidth()
-      .height(56.dp)
+      .heightIn(min = 56.dp)
+      .drawBehind {
+        val y = size.height - PigkinTokens.hairline.toPx() / 2f
+        drawLine(colors.border, Offset(0f, y), Offset(size.width, y), PigkinTokens.hairline.toPx())
+      }
       .padding(horizontal = PigkinTokens.Spacing.s12),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s8),
@@ -271,9 +279,10 @@ private fun ExplorerHeader(
     Row(
       modifier = Modifier
         .weight(1f)
-        .height(42.dp)
+        .heightIn(min = PigkinTokens.minTouchTarget)
         .clip(CircleShape)
         .background(colors.surface1)
+        .border(PigkinTokens.hairline, colors.border, CircleShape)
         .padding(PigkinTokens.Spacing.s4),
       horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s4),
     ) {
@@ -307,8 +316,10 @@ private fun ExplorerTabButton(tab: ExplorerTab, active: Boolean, count: Int?, on
   Row(
     modifier = modifier
       .fillMaxHeight()
+      .heightIn(min = PigkinTokens.minTouchTarget)
       .clip(CircleShape)
       .background(if (active) colors.surface2 else Color.Transparent)
+      .border(PigkinTokens.hairline, if (active) colors.borderAccent else Color.Transparent, CircleShape)
       .clickable(onClick = onClick)
       .semantics { selected = active }
       .padding(horizontal = PigkinTokens.Spacing.s8),
@@ -348,8 +359,9 @@ private fun TabCount(count: Int) {
     text = count.toString(),
     modifier = Modifier
       .clearAndSetSemantics {}
-      .background(colors.accentSoft, CircleShape)
-      .defaultMinSize(minWidth = 20.dp)
+      .background(colors.surface3, CircleShape)
+      .border(PigkinTokens.hairline, colors.borderAccent, CircleShape)
+      .defaultMinSize(minWidth = 20.dp, minHeight = 20.dp)
       .padding(horizontal = PigkinTokens.Spacing.s6),
     color = colors.foreground,
     fontSize = PigkinTokens.FontSize.sm,
@@ -382,7 +394,11 @@ private fun ExplorerToolbar(
   Row(
     modifier = Modifier
       .fillMaxWidth()
-      .height(44.dp)
+      .heightIn(min = PigkinTokens.minTouchTarget)
+      .drawBehind {
+        val y = size.height - PigkinTokens.hairline.toPx() / 2f
+        drawLine(colors.border, Offset(0f, y), Offset(size.width, y), PigkinTokens.hairline.toPx())
+      }
       .padding(start = PigkinTokens.Spacing.s16, end = PigkinTokens.Spacing.s12),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s2),
@@ -405,9 +421,13 @@ private fun ExplorerToolbar(
       contentDescription = stringResource(if (showHidden) R.string.files_hide_hidden else R.string.files_show_hidden),
       onClick = { preferences.setShowHiddenFiles(!showHidden) },
       background = if (showHidden) Color.Transparent else colors.surface2,
+      tint = if (showHidden) colors.foregroundMuted else colors.foreground,
     )
     if (refreshing) {
-      Box(modifier = Modifier.size(TOOLBAR_BUTTON_SIZE), contentAlignment = Alignment.Center) {
+      Box(
+        modifier = Modifier.heightIn(min = PigkinTokens.minTouchTarget).widthIn(min = TOOLBAR_BUTTON_WIDTH),
+        contentAlignment = Alignment.Center,
+      ) {
         Spinner(PigkinTokens.IconSize.md, stringResource(R.string.files_refreshing))
       }
     } else {
@@ -416,6 +436,10 @@ private fun ExplorerToolbar(
   }
 }
 
+/**
+ * A toolbar icon button: a 48dp-tall touch box around its glyph, so the tap target is full height without the icon
+ * or its disc growing. A filled [background] shows as a small gloss-coated disc behind the glyph.
+ */
 @Composable
 private fun ToolbarButton(
   icon: Int,
@@ -423,21 +447,34 @@ private fun ToolbarButton(
   onClick: () -> Unit,
   enabled: Boolean = true,
   background: Color = Color.Transparent,
+  tint: Color = pigkinColors.foregroundMuted,
 ) {
-  RoundIconButton(
-    icon = icon,
-    contentDescription = contentDescription,
-    onClick = onClick,
-    modifier = Modifier.size(TOOLBAR_BUTTON_SIZE),
-    enabled = enabled,
-    background = background,
-    tint = pigkinColors.foregroundMuted,
-  )
+  val description = contentDescription
+  Box(
+    modifier = Modifier
+      .heightIn(min = PigkinTokens.minTouchTarget)
+      .widthIn(min = TOOLBAR_BUTTON_WIDTH)
+      .alpha(if (enabled) 1f else 0.5f)
+      .clickable(enabled = enabled, onClick = onClick)
+      .semantics { this.contentDescription = description },
+    contentAlignment = Alignment.Center,
+  ) {
+    val disc =
+      if (background == Color.Transparent) {
+        Modifier.size(TOOLBAR_DISC_SIZE)
+      } else {
+        Modifier.size(TOOLBAR_DISC_SIZE).glossButton(CircleShape, background)
+      }
+    Box(modifier = disc, contentAlignment = Alignment.Center) {
+      LucideIcon(icon = icon, contentDescription = null, tint = tint)
+    }
+  }
 }
 
 /**
- * The sort trigger: the current key's name, small and muted, in an outlined pill that a tap moves to the next key. The
- * pill is as wide as the longest key name, so the direction arrow beside it stays put as the key changes.
+ * The sort trigger: the current key's name as a small muted caps label in a surface2 pill at least 48dp tall, which a
+ * tap moves to the next key. The pill is as wide as the longest key name, so the direction arrow beside it stays put
+ * as the key changes.
  */
 @Composable
 private fun SortKeyButton(key: SortKey, onClick: () -> Unit) {
@@ -445,9 +482,10 @@ private fun SortKeyButton(key: SortKey, onClick: () -> Unit) {
   val description = stringResource(R.string.files_sort_by, label)
   Box(
     modifier = Modifier
-      .height(28.dp)
+      .heightIn(min = PigkinTokens.minTouchTarget)
       .clip(CircleShape)
-      .border(1.dp, pigkinColors.border, CircleShape)
+      .background(pigkinColors.surface2)
+      .border(PigkinTokens.hairline, pigkinColors.border, CircleShape)
       .clickable(onClick = onClick)
       .semantics { contentDescription = description }
       .padding(horizontal = PigkinTokens.Spacing.s12),
@@ -462,7 +500,7 @@ private fun SortKeyButton(key: SortKey, onClick: () -> Unit) {
 
 @Composable
 private fun SortKeyLabel(text: String, modifier: Modifier = Modifier) {
-  Text(text = text, modifier = modifier, color = pigkinColors.foregroundMuted, fontSize = PigkinTokens.FontSize.meta)
+  CapsLabel(text = text, color = pigkinColors.foregroundMuted, modifier = modifier)
 }
 
 @Composable
@@ -474,4 +512,6 @@ private fun sortKeyLabel(key: SortKey): String = stringResource(
   },
 )
 
-private val TOOLBAR_BUTTON_SIZE = 32.dp
+private val TOOLBAR_BUTTON_WIDTH = 40.dp
+
+private val TOOLBAR_DISC_SIZE = 28.dp

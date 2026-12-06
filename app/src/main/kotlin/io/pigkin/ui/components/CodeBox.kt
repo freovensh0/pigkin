@@ -1,6 +1,7 @@
 package io.pigkin.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -14,36 +15,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 
 /**
- * A code card on [background], monospace, that scrolls sideways instead of wrapping, with its [label], such as the
- * language, over the code.
+ * A code well on [background] with a hairline edge and [radius] corners, monospace, that scrolls sideways instead of
+ * wrapping, with its [label], such as the language, as a caps label over the code.
  */
 @Composable
 internal fun CodeBox(
   modifier: Modifier = Modifier,
   label: String? = null,
   background: Color = pigkinColors.surface1,
-  radius: Dp = 8.dp,
+  radius: Dp = PigkinTokens.Radius.md,
   padding: Dp = PigkinTokens.Spacing.s12,
   content: @Composable ColumnScope.() -> Unit,
 ) {
-  Column(modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(radius)).background(background)) {
+  val shape = RoundedCornerShape(radius)
+  Column(
+    modifier = modifier
+      .fillMaxWidth()
+      .clip(shape)
+      .background(background, shape)
+      .border(PigkinTokens.hairline, pigkinColors.border, shape),
+  ) {
     if (label != null) {
-      Text(
+      CapsLabel(
         text = label,
-        modifier = Modifier.padding(start = padding, top = PigkinTokens.Spacing.s8, end = padding),
         color = pigkinColors.foregroundMuted,
-        fontSize = 12.sp,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(start = padding, top = PigkinTokens.Spacing.s8, end = padding),
       )
     }
     Column(

@@ -70,7 +70,8 @@ fun PigkinMarkdown(markdown: String, modifier: Modifier = Modifier, cache: Markd
       colors =
         markdownColor(
           text = colors.foreground,
-          codeBackground = colors.surface2,
+          // Block code shows in CodeBox's bordered surface1 well; inline code is a plain surface2 chip.
+          codeBackground = colors.surface1,
           inlineCodeBackground = colors.surface2,
           dividerColor = colors.border,
         ),

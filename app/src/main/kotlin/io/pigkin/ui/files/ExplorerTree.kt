@@ -13,13 +13,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -34,11 +33,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
@@ -46,7 +48,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -56,6 +57,8 @@ import androidx.compose.ui.unit.dp
 import io.pigkin.R
 import io.pigkin.host.FileEntry
 import io.pigkin.ui.components.LucideIcon
+import io.pigkin.ui.components.PillButton
+import io.pigkin.ui.components.PillTone
 import io.pigkin.ui.remote.RemoteConnectAction
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
@@ -144,10 +147,26 @@ private fun EntryRow(
   selected: Boolean,
   onClick: () -> Unit,
 ) {
+  val colors = pigkinColors
+  val selectedTick =
+    if (selected) {
+      Modifier.drawBehind {
+        val tickHeight = 16.dp.toPx()
+        drawRoundRect(
+          color = colors.accent,
+          topLeft = Offset(0f, (size.height - tickHeight) / 2f),
+          size = Size(3.dp.toPx(), tickHeight),
+          cornerRadius = CornerRadius(1.5.dp.toPx()),
+        )
+      }
+    } else {
+      Modifier
+    }
   TreeRow(
     depth,
     modifier = Modifier
-      .background(if (selected) pigkinColors.accentSoft else Color.Transparent)
+      .background(if (selected) colors.surface2 else Color.Transparent)
+      .then(selectedTick)
       .clickable(onClick = onClick),
   ) {
     when {
@@ -230,18 +249,25 @@ private fun NewFolderRow(onCommit: (String) -> Unit, onCancel: () -> Unit) {
   }
 }
 
-/** A tree row's shape: a rounded row inset from the panel's sides, so a highlight reads as a pill. */
+/**
+ * A tree row's shape: a flat full-width row at least 48dp tall, divided from the row below by a hairline, its content
+ * indented a level at a time from the panel's edge.
+ */
 @Composable
 private fun TreeRow(depth: Int, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+  val colors = pigkinColors
   Row(
     modifier = Modifier
-      .padding(horizontal = PigkinTokens.Spacing.s8)
       .fillMaxWidth()
-      .clip(RoundedCornerShape(PigkinTokens.Radius.md))
+      .heightIn(min = PigkinTokens.minTouchTarget)
       .then(modifier)
+      .drawBehind {
+        val y = size.height - PigkinTokens.hairline.toPx() / 2f
+        drawLine(colors.border, Offset(0f, y), Offset(size.width, y), PigkinTokens.hairline.toPx())
+      }
       .padding(
-        start = PigkinTokens.Spacing.s8 + INDENT_PER_LEVEL * depth,
-        end = PigkinTokens.Spacing.s8,
+        start = PigkinTokens.Spacing.s16 + INDENT_PER_LEVEL * depth,
+        end = PigkinTokens.Spacing.s16,
         top = PigkinTokens.Spacing.s8,
         bottom = PigkinTokens.Spacing.s8,
       ),
@@ -292,17 +318,7 @@ private fun TreeFailure(message: String, state: FileExplorerState, onRetry: () -
       textAlign = TextAlign.Center,
     )
     RemoteConnectAction(cwd = state.root, code = state.failureCode, onConnected = onRetry)
-    Text(
-      text = stringResource(R.string.files_retry),
-      modifier = Modifier
-        .clip(CircleShape)
-        .background(colors.surface2)
-        .clickable(onClick = onRetry)
-        .padding(horizontal = PigkinTokens.Spacing.s16, vertical = PigkinTokens.Spacing.s8),
-      color = colors.foreground,
-      fontSize = PigkinTokens.FontSize.base,
-      fontWeight = FontWeight.SemiBold,
-    )
+    PillButton(label = stringResource(R.string.files_retry), onClick = onRetry, tone = PillTone.Tonal)
   }
 }
 

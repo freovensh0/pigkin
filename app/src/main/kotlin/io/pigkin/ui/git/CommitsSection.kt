@@ -2,6 +2,7 @@ package io.pigkin.ui.git
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -77,7 +78,7 @@ internal fun CommitsSection(
   val colors = pigkinColors
   val navigationBar = WindowInsets.navigationBars.asPaddingValues()
   Column(modifier = Modifier.fillMaxWidth().padding(bottom = navigationBar.calculateBottomPadding())) {
-    HorizontalDivider(thickness = 1.dp, color = colors.border)
+    HorizontalDivider(thickness = PigkinTokens.hairline, color = colors.border)
     Row(
       modifier = Modifier
         .fillMaxWidth()
@@ -106,7 +107,7 @@ internal fun CommitsSection(
   }
 }
 
-/** The number of commits as a small accent badge, read out in words. */
+/** The number of commits as a small surface2 badge edged with a hairline, read out in words. */
 @Composable
 private fun CommitCount(count: Int) {
   val colors = pigkinColors
@@ -115,7 +116,8 @@ private fun CommitCount(count: Int) {
     text = count.toString(),
     modifier = Modifier
       .semantics { contentDescription = description }
-      .background(colors.accentSoft, RoundedCornerShape(4.dp))
+      .background(colors.surface2, RoundedCornerShape(PigkinTokens.Radius.sm))
+      .border(PigkinTokens.hairline, colors.border, RoundedCornerShape(PigkinTokens.Radius.sm))
       .padding(horizontal = PigkinTokens.Spacing.s6, vertical = PigkinTokens.Spacing.s2),
     color = colors.foreground,
     fontSize = 12.sp,
@@ -232,7 +234,7 @@ private fun CommitRow(commit: GitCommit, isFirst: Boolean, isLast: Boolean, onOp
       .height(IntrinsicSize.Min)
       .padding(horizontal = PigkinTokens.Spacing.s4)
       // Rounded less than the rail is inset, so the clip never bites into the rail where rows meet.
-      .clip(RoundedCornerShape(PigkinTokens.Radius.lg))
+      .clip(RoundedCornerShape(PigkinTokens.Radius.md))
       .clickable(onClick = onOpen)
       .padding(horizontal = PigkinTokens.Spacing.s12),
     verticalAlignment = Alignment.CenterVertically,
@@ -240,7 +242,10 @@ private fun CommitRow(commit: GitCommit, isFirst: Boolean, isLast: Boolean, onOp
   ) {
     CommitGraphNode(isFirst, isLast)
     Row(
-      modifier = Modifier.weight(1f).padding(vertical = PigkinTokens.Spacing.s8),
+      modifier = Modifier
+        .weight(1f)
+        .heightIn(min = PigkinTokens.minTouchTarget)
+        .padding(vertical = PigkinTokens.Spacing.s8),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s4),
     ) {
@@ -264,7 +269,9 @@ private fun CommitRow(commit: GitCommit, isFirst: Boolean, isLast: Boolean, onOp
     Text(
       text = relativeTime(commit.authorTime * 1_000),
       color = colors.foregroundMuted,
+      fontFamily = PigkinFonts.mono,
       fontSize = PigkinTokens.FontSize.sm,
+      style = LocalTextStyle.current.copy(fontFeatureSettings = PigkinFonts.TABULAR),
       maxLines = 1,
     )
     LucideIcon(
@@ -277,23 +284,24 @@ private fun CommitRow(commit: GitCommit, isFirst: Boolean, isLast: Boolean, onOp
 }
 
 /**
- * The commit graph node: an accent dot on an accent rail that joins it to the rows above and below, starting at the
- * first commit's dot and ending at the last one's.
+ * The commit graph node: a foreground dot on a hairline rail that joins it to the rows above and below, starting at
+ * the first commit's dot and ending at the last one's. The rail and dot stay neutral, leaving the signal colour for
+ * the active mode.
  */
 @Composable
 private fun CommitGraphNode(isFirst: Boolean, isLast: Boolean) {
-  val accent = pigkinColors.accent
+  val colors = pigkinColors
   Canvas(modifier = Modifier.width(GRAPH_MARKER_SIZE).fillMaxHeight()) {
     val center = Offset(size.width / 2, size.height / 2)
     if (!(isFirst && isLast)) {
       drawLine(
-        color = accent,
+        color = colors.borderAccent,
         start = Offset(center.x, if (isFirst) center.y else 0f),
         end = Offset(center.x, if (isLast) center.y else size.height),
         strokeWidth = GRAPH_RAIL_WIDTH.toPx(),
       )
     }
-    drawCircle(color = accent, radius = GRAPH_MARKER_SIZE.toPx() / 2, center = center)
+    drawCircle(color = colors.foreground, radius = GRAPH_MARKER_SIZE.toPx() / 2, center = center)
   }
 }
 

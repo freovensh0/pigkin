@@ -39,17 +39,17 @@ import org.intellij.markdown.flavours.gfm.GFMElementTypes
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 
 /**
- * A markdown table on a raised card: a muted bold header and a line under each row. Unlike the renderer's own
- * table, whose columns share the width equally and cut each cell to one line, each column here is sized to what it
- * holds (see [columnWidths]) and cells wrap. The table scrolls sideways only when its columns can't fit at their
- * narrowest readable width.
+ * A markdown table in a bordered surface1 well: a muted bold header and a hairline under each row. Unlike the
+ * renderer's own table, whose columns share the width equally and cut each cell to one line, each column here is
+ * sized to what it holds (see [columnWidths]) and cells wrap. The table scrolls sideways only when its columns
+ * can't fit at their narrowest readable width.
  */
 @Composable
 internal fun MarkdownTable(content: String, node: ASTNode, style: TextStyle) {
   val table = remember(content, node) { parseTable(content, node) }
   if (table.columns == 0) return
   val colors = pigkinColors
-  val shape = RoundedCornerShape(8.dp)
+  val shape = RoundedCornerShape(PigkinTokens.Radius.md)
   val annotator = annotatorSettings()
   val headerStyle = style.copy(color = colors.foregroundMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
   val rows = listOf(table.header) + table.body
@@ -68,12 +68,13 @@ internal fun MarkdownTable(content: String, node: ASTNode, style: TextStyle) {
             }
           }
         },
-        { repeat(rows.size - 1) { Box(Modifier.background(colors.surface2)) } },
+        { repeat(rows.size - 1) { Box(Modifier.background(colors.border)) } },
       ),
       modifier = Modifier
         .horizontalScroll(rememberScrollState())
         .clip(shape)
         .background(colors.surface1)
+        .border(PigkinTokens.hairline, colors.border, shape)
         .semantics { collectionInfo = CollectionInfo(rows.size, table.columns) },
       measurePolicy = measurePolicy,
     )

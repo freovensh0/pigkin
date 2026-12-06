@@ -2,6 +2,7 @@ package io.pigkin.ui.git
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -59,6 +61,7 @@ internal fun FileHeader(section: DiffSection, expanded: Boolean, onToggle: (() -
         .fillMaxWidth()
         .clip(shape)
         .background(colors.surface1)
+        .border(PigkinTokens.hairline, colors.border, shape)
         .then(clickable)
         .heightIn(min = 52.dp)
         .padding(horizontal = PigkinTokens.Spacing.s12, vertical = PigkinTokens.Spacing.s8),
@@ -84,7 +87,8 @@ internal fun FileHeader(section: DiffSection, expanded: Boolean, onToggle: (() -
         if (section.folder.isNotEmpty()) {
           Text(
             text = section.folder,
-            color = colors.foregroundExtraMuted,
+            color = colors.foregroundMuted,
+            fontFamily = PigkinFonts.mono,
             fontSize = PigkinTokens.FontSize.sm,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -97,13 +101,16 @@ internal fun FileHeader(section: DiffSection, expanded: Boolean, onToggle: (() -
   }
 }
 
-/** The file's type icon, in its own colours, on a tinted tile. */
+/** The file's type icon, in its own colours, on a surface2 tile edged with a hairline. */
 @Composable
 private fun FileTile(name: String) {
+  val colors = pigkinColors
+  val shape = RoundedCornerShape(PigkinTokens.Radius.sm)
   Box(
     modifier = Modifier
       .size(28.dp)
-      .background(pigkinColors.infoSoft, RoundedCornerShape(4.dp)),
+      .background(colors.surface2, shape)
+      .border(PigkinTokens.hairline, colors.border, shape),
     contentAlignment = Alignment.Center,
   ) {
     Image(
@@ -131,6 +138,7 @@ private fun StatText(text: String, color: Color) {
     color = color,
     fontFamily = PigkinFonts.mono,
     fontSize = PigkinTokens.FontSize.code,
+    style = LocalTextStyle.current.copy(fontFeatureSettings = PigkinFonts.TABULAR),
     maxLines = 1,
   )
 }

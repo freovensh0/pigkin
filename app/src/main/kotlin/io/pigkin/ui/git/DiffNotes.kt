@@ -1,6 +1,7 @@
 package io.pigkin.ui.git
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,8 +23,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.pigkin.R
 import io.pigkin.ui.components.LucideIcon
+import io.pigkin.ui.components.PillButton
+import io.pigkin.ui.components.PillTone
 import io.pigkin.ui.files.Spinner
-import io.pigkin.ui.onboarding.PrimaryButton
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 
@@ -50,10 +52,11 @@ internal fun DiffNote(
       )
     }
     if (onConnect != null) {
-      PrimaryButton(
-        text = stringResource(R.string.remote_connect),
+      PillButton(
+        label = stringResource(R.string.remote_connect),
         onClick = onConnect,
         modifier = Modifier.padding(top = PigkinTokens.Spacing.s4),
+        tone = PillTone.Primary,
       )
     }
   }
@@ -65,7 +68,10 @@ internal fun DiffTooLarge(modifier: Modifier = Modifier) {
   val colors = pigkinColors
   NoteCard(modifier, Alignment.TopCenter, PigkinTokens.Spacing.s12) {
     Box(
-      modifier = Modifier.size(36.dp).background(colors.warningSoft, RoundedCornerShape(PigkinTokens.Radius.md)),
+      modifier = Modifier
+        .size(36.dp)
+        .background(colors.surface2, RoundedCornerShape(PigkinTokens.Radius.md))
+        .border(PigkinTokens.hairline, colors.border, RoundedCornerShape(PigkinTokens.Radius.md)),
       contentAlignment = Alignment.Center,
     ) {
       LucideIcon(
@@ -116,6 +122,7 @@ private fun NoteCard(
         .widthIn(max = PigkinTokens.noteMaxWidth)
         .fillMaxWidth()
         .background(pigkinColors.surface1, CardShape)
+        .border(PigkinTokens.hairline, pigkinColors.border, CardShape)
         .padding(PigkinTokens.Spacing.s24),
       verticalArrangement = Arrangement.spacedBy(spacing),
       horizontalAlignment = Alignment.CenterHorizontally,

@@ -54,6 +54,7 @@ import io.pigkin.ui.remote.AutoReconnect
 import io.pigkin.ui.remote.RemoteConnectDialogs
 import io.pigkin.ui.remote.rememberRemoteConnector
 import io.pigkin.ui.sidebar.rememberFolderNames
+import io.pigkin.ui.theme.PigkinFonts
 import io.pigkin.ui.theme.PigkinTokens
 import io.pigkin.ui.theme.pigkinColors
 import io.pigkin.ui.workspace.PaneControls
@@ -233,6 +234,7 @@ private fun StatusBar(state: TerminalState, cwd: String, onRestart: () -> Unit) 
     Text(
       text = message,
       color = colors.foregroundMuted,
+      fontFamily = PigkinFonts.mono,
       fontSize = PigkinTokens.FontSize.sm,
       modifier = Modifier.weight(1f),
     )

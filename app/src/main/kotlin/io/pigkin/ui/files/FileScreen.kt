@@ -36,6 +36,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -164,7 +166,11 @@ private fun FileBar(size: Long, lineCount: Int?, showsPreview: Boolean?, onShowP
   Row(
     modifier = Modifier
       .fillMaxWidth()
-      .heightIn(min = 44.dp)
+      .heightIn(min = PigkinTokens.minTouchTarget)
+      .drawBehind {
+        val y = size.height - PigkinTokens.hairline.toPx() / 2f
+        drawLine(colors.border, Offset(0f, y), Offset(size.width, y), PigkinTokens.hairline.toPx())
+      }
       .padding(horizontal = PigkinTokens.Spacing.s16, vertical = PigkinTokens.Spacing.s4),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s12),
@@ -172,6 +178,7 @@ private fun FileBar(size: Long, lineCount: Int?, showsPreview: Boolean?, onShowP
     Text(
       Formatter.formatShortFileSize(context, size),
       color = colors.foregroundMuted,
+      fontFamily = PigkinFonts.mono,
       fontSize = PigkinTokens.FontSize.sm,
       style = LocalTextStyle.current.copy(fontFeatureSettings = PigkinFonts.TABULAR),
     )
@@ -179,6 +186,7 @@ private fun FileBar(size: Long, lineCount: Int?, showsPreview: Boolean?, onShowP
       Text(
         text = pluralStringResource(R.plurals.file_lines, lineCount, lineCount),
         color = colors.foregroundMuted,
+        fontFamily = PigkinFonts.mono,
         fontSize = PigkinTokens.FontSize.sm,
         style = LocalTextStyle.current.copy(fontFeatureSettings = PigkinFonts.TABULAR),
       )
@@ -229,7 +237,12 @@ private fun SourceView(lines: List<AnnotatedString>, modifier: Modifier) {
       ),
     ) {
       itemsIndexed(lines) { index, line ->
-        Row(modifier = Modifier.fillMaxWidth()) {
+        Row(
+          modifier = Modifier.fillMaxWidth().drawBehind {
+            val x = (GUTTER_WIDTH - PigkinTokens.Spacing.s6).toPx()
+            drawLine(colors.border, Offset(x, 0f), Offset(x, size.height), PigkinTokens.hairline.toPx())
+          },
+        ) {
           Text(
             text = (index + 1).toString(),
             modifier = Modifier.width(GUTTER_WIDTH).padding(end = PigkinTokens.Spacing.s12),
@@ -237,6 +250,7 @@ private fun SourceView(lines: List<AnnotatedString>, modifier: Modifier) {
             fontFamily = PigkinFonts.mono,
             fontSize = PigkinTokens.FontSize.code,
             lineHeight = PigkinTokens.LineHeight.code,
+            style = LocalTextStyle.current.copy(fontFeatureSettings = PigkinFonts.TABULAR),
             textAlign = TextAlign.End,
           )
           Text(

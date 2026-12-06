@@ -1,5 +1,6 @@
 package io.pigkin.ui.git
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -34,20 +37,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.pigkin.R
 import io.pigkin.appGraph
 import io.pigkin.data.folderKey
 import io.pigkin.host.GitCommit
 import io.pigkin.host.GitDiffMode
+import io.pigkin.ui.components.CapsLabel
 import io.pigkin.ui.components.LucideIcon
 import io.pigkin.ui.components.PigkinSheet
+import io.pigkin.ui.components.PillButton
+import io.pigkin.ui.components.PillTone
 import io.pigkin.ui.components.RoundIconButton
 import io.pigkin.ui.components.SnackbarStackState
 import io.pigkin.ui.files.Spinner
-import io.pigkin.ui.onboarding.PrimaryButton
-import io.pigkin.ui.onboarding.SecondaryButton
 import io.pigkin.ui.remote.AutoReconnect
 import io.pigkin.ui.remote.RemoteConnectDialogs
 import io.pigkin.ui.remote.rememberRemoteConnector
@@ -162,8 +165,18 @@ internal fun TrustPrompt(onTrust: () -> Unit, onNotNow: () -> Unit, modifier: Mo
       textAlign = TextAlign.Center,
     )
     Spacer(modifier = Modifier.height(PigkinTokens.Spacing.s4))
-    PrimaryButton(text = stringResource(R.string.git_trust), onClick = onTrust, modifier = Modifier.fillMaxWidth())
-    SecondaryButton(text = stringResource(R.string.git_not_now), onClick = onNotNow, modifier = Modifier.fillMaxWidth())
+    PillButton(
+      label = stringResource(R.string.git_trust),
+      onClick = onTrust,
+      modifier = Modifier.fillMaxWidth(),
+      tone = PillTone.Primary,
+    )
+    PillButton(
+      label = stringResource(R.string.git_not_now),
+      onClick = onNotNow,
+      modifier = Modifier.fillMaxWidth(),
+      tone = PillTone.Tonal,
+    )
   }
 }
 
@@ -186,7 +199,11 @@ private fun ChangesToolbar(
   Row(
     modifier = Modifier
       .fillMaxWidth()
-      .height(48.dp)
+      .heightIn(min = PigkinTokens.minTouchTarget)
+      .drawBehind {
+        val y = size.height - PigkinTokens.hairline.toPx() / 2f
+        drawLine(colors.border, Offset(0f, y), Offset(size.width, y), PigkinTokens.hairline.toPx())
+      }
       .padding(start = PigkinTokens.Spacing.s16, end = PigkinTokens.Spacing.s8),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s8),
@@ -200,7 +217,6 @@ private fun ChangesToolbar(
       icon = R.drawable.ic_lucide_ellipsis,
       contentDescription = stringResource(R.string.git_options),
       onClick = { optionsOpen = true },
-      modifier = Modifier.size(TOOLBAR_BUTTON_SIZE),
       tint = colors.foregroundMuted,
     )
   }
@@ -233,7 +249,7 @@ private fun BranchName(branch: String, modifier: Modifier) {
 @Composable
 private fun RefreshButton(refreshing: Boolean, onRefresh: () -> Unit) {
   if (refreshing) {
-    Box(modifier = Modifier.size(TOOLBAR_BUTTON_SIZE), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.size(PigkinTokens.minTouchTarget), contentAlignment = Alignment.Center) {
       Spinner(PigkinTokens.IconSize.md, stringResource(R.string.git_refreshing))
     }
   } else {
@@ -241,29 +257,31 @@ private fun RefreshButton(refreshing: Boolean, onRefresh: () -> Unit) {
       icon = R.drawable.ic_lucide_refresh_cw,
       contentDescription = stringResource(R.string.git_refresh),
       onClick = onRefresh,
-      modifier = Modifier.size(TOOLBAR_BUTTON_SIZE),
       tint = pigkinColors.foregroundMuted,
     )
   }
 }
 
-/** The comparison selector: its name and a small chevron, in an outlined pill. */
+/**
+ * The comparison selector: its name as a muted caps label and a small chevron, in a surface2 pill at least 48dp tall.
+ */
 @Composable
 private fun ModeTrigger(mode: GitDiffMode, onClick: () -> Unit) {
   val colors = pigkinColors
   val description = stringResource(R.string.git_diff_mode)
   Row(
     modifier = Modifier
-      .height(28.dp)
+      .heightIn(min = PigkinTokens.minTouchTarget)
       .clip(CircleShape)
-      .border(1.dp, colors.border, CircleShape)
+      .background(colors.surface2)
+      .border(PigkinTokens.hairline, colors.border, CircleShape)
       .clickable(onClick = onClick)
       .semantics { contentDescription = description }
       .padding(start = PigkinTokens.Spacing.s12, end = PigkinTokens.Spacing.s8),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(PigkinTokens.Spacing.s4),
   ) {
-    Text(text = modeLabel(mode), color = colors.foregroundMuted, fontSize = PigkinTokens.FontSize.meta, maxLines = 1)
+    CapsLabel(text = modeLabel(mode), color = colors.foregroundMuted)
     LucideIcon(
       icon = R.drawable.ic_lucide_chevron_down,
       contentDescription = null,
@@ -328,7 +346,7 @@ private fun OptionsSheet(workspace: GitWorkspace, onDismiss: () -> Unit) {
       checked = false,
       onClick = { dismiss { workspace.collapsed = if (allCollapsed) emptySet() else paths.toSet() } },
     )
-    HorizontalDivider(thickness = 1.dp, color = pigkinColors.border)
+    HorizontalDivider(thickness = PigkinTokens.hairline, color = pigkinColors.border)
     MenuRow(
       label = stringResource(if (hideWhitespace) R.string.git_show_whitespace else R.string.git_hide_whitespace),
       description = null,
@@ -353,7 +371,7 @@ private fun MenuRow(label: String, description: String?, icon: Int?, checked: Bo
   Row(
     modifier = Modifier
       .fillMaxWidth()
-      .heightIn(min = 44.dp)
+      .heightIn(min = PigkinTokens.minTouchTarget)
       .clickable(onClick = onClick)
       .padding(horizontal = PigkinTokens.Spacing.s16, vertical = PigkinTokens.Spacing.s6),
     verticalAlignment = Alignment.CenterVertically,
@@ -372,7 +390,7 @@ private fun MenuRow(label: String, description: String?, icon: Int?, checked: Bo
         )
       }
     }
-    if (checked) LucideIcon(icon = R.drawable.ic_lucide_check, contentDescription = null, tint = colors.foreground)
+    if (checked) LucideIcon(icon = R.drawable.ic_lucide_check, contentDescription = null, tint = colors.accent)
   }
 }
 
@@ -413,5 +431,3 @@ private fun ChangesBody(workspace: GitWorkspace, wrapLines: Boolean, onConnect: 
     }
   }
 }
-
-private val TOOLBAR_BUTTON_SIZE = 34.dp
